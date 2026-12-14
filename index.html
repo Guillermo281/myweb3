@@ -75,12 +75,119 @@
     <div  class="w-full container mx-auto flex flex-col  items-center justify-center">
         <div  class="w-full pt-8 px-5 items-center justify-center">
             <h1 pazly-editable="innerHTML"  class="w-full text-center text-2xl font-semibold py-2 whitespace-pre-line text-p-lime-400"><script src="https://public.bnbstatic.com/unpkg/growth-widget/cryptoCurrencyWidget@0.0.20.min.js"></script><div  class="binance-widget-marquee" data-cmc-ids="1,1027,52,5426,3408,74,2010,5994,20947,24478,13502,35336" data-theme="dark" data-transparent="true" data-locale="en" data-fiat="USD" data-powered-by="Powered by" data-disclaimer="Disclaimer"></div></h1>
-            
+            <style>
+  #web3-hud-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 8px 12px 12px 12px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 100;
+  }
+
+  #web3-hud-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: rgba(10, 15, 28, 0.92);
+    border: 1px solid #00f3ff;
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.2), inset 0 0 8px rgba(0, 243, 255, 0.1);
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-family: 'Courier New', Courier, monospace;
+    color: #e0f7fa;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hud-metric { display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 0.5px; white-space: nowrap; }
+  .hud-dot { width: 8px; height: 8px; border-radius: 50%; background-color: #00f3ff; box-shadow: 0 0 8px #00f3ff; animation: hudPulse 2s infinite; }
+  .hud-dot.wa { background-color: #00ff88; box-shadow: 0 0 8px #00ff88; }
+  .hud-value { color: #00f3ff; font-weight: bold; font-size: 15px; }
+  .hud-value.wa { color: #00ff88; }
+  .hud-divider { width: 1px; height: 18px; background: rgba(0, 243, 255, 0.3); }
+  #hud-admin-badge { display: none; font-size: 10px; background: #ff0055; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+
+  @keyframes hudPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  @media (max-width: 480px) {
+    #web3-hud-bar { gap: 10px; padding: 6px 12px; }
+    .hud-metric { font-size: 11px; gap: 5px; }
+    .hud-value { font-size: 13px; }
+  }
+</style>
+
+<div id="web3-hud-wrapper">
+  <div id="web3-hud-bar">
+    <div class="hud-metric">
+      <span class="hud-dot"></span>
+      <span>VISITAS:</span>
+      <span id="hud-visits" class="hud-value">0000</span>
+    </div>
+    <div class="hud-divider"></div>
+    <div class="hud-metric">
+      <span class="hud-dot wa"></span>
+      <span>WHATSAPP:</span>
+      <span id="hud-clicks" class="hud-value wa">0000</span>
+    </div>
+    <span id="hud-admin-badge">ADMIN</span>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const WORKER_URL = "https://contadorguillermo.asesoriasblockchain.workers.dev";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("admin") === "1") {
+      localStorage.setItem("guillermo_admin_mode", "true");
+    }
+
+    const isAdmin = localStorage.getItem("guillermo_admin_mode") === "true";
+    if (isAdmin) {
+      document.getElementById("hud-admin-badge").style.display = "inline-block";
+    }
+
+    function updateHUD(data) {
+      if (data && typeof data.visits !== "undefined") {
+        document.getElementById("hud-visits").textContent = data.visits.toString().padStart(4, "0");
+        document.getElementById("hud-clicks").textContent = data.clicks.toString().padStart(4, "0");
+      }
+    }
+
+    if (isAdmin) {
+      fetch(`${WORKER_URL}/stats`).then(res => res.json()).then(updateHUD).catch(() => {});
+    } else {
+      fetch(`${WORKER_URL}/event`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "visit" })
+      }).then(res => res.json()).then(updateHUD).catch(() => {});
+    }
+
+    document.addEventListener("click", function(e) {
+      const link = e.target.closest("a");
+      if (!link || !link.href) return;
+      if ((link.href.includes("wa.me") || link.href.includes("whatsapp.com")) && !isAdmin) {
+        const payload = JSON.stringify({ type: "whatsapp" });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon(`${WORKER_URL}/event`, payload);
+        } else {
+          fetch(`${WORKER_URL}/event`, { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true });
+        }
+        const clicksEl = document.getElementById("hud-clicks");
+        const current = parseInt(clicksEl.textContent, 10) || 0;
+        clicksEl.textContent = (current + 1).toString().padStart(4, "0");
+      }
+    });
+  })();
+</script>
         </div>
         <div  class="w-full lg:w-4/6 pb-8 pt-4 px-5 grid grid-cols-3 md:grid-cols-6 gap-9 items-center justify-center">
             
-            
-            
+                  
             
             
             
