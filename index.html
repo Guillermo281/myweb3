@@ -460,6 +460,35 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     </div></div>
 
 <!-- END AADS AD UNIT 2465491 -->
+<script>
+(function() {
+  const WORKER_URL = "https://contadorguillermo.asesoriasblockchain.workers.dev";
+
+  // 1. Registrar visita al cargar la página
+  fetch(`${WORKER_URL}/track?type=visit`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.ok) {
+        // Actualiza los contadores en pantalla si tienes los IDs en tu HUD
+        const elVisits = document.getElementById("visit-count");
+        const elWa = document.getElementById("wa-count");
+        if (elVisits) elVisits.textContent = String(data.visits).padStart(4, "0");
+        if (elWa) elWa.textContent = String(data.whatsapp).padStart(4, "0");
+      }
+    })
+    .catch(() => {});
+
+  // 2. Detectar automáticamente cualquier clic en enlaces de WhatsApp (wa.me o https://whatsapp.com)
+  document.addEventListener("click", function(e) {
+    const link = e.target.closest("a");
+    if (link && link.href && (link.href.includes("wa.me") || link.href.includes("whatsapp.com"))) {
+      // keepalive: true asegura que el aviso se envíe aunque el usuario salte rápido a la app de WhatsApp
+      fetch(`${WORKER_URL}/track?type=whatsapp`, { keepalive: true }).catch(() => {});
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
             
