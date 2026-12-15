@@ -117,48 +117,26 @@
     .hud-metric { font-size: 11px; gap: 5px; }
     .hud-value { font-size: 13px; }
   }
+</style>
+
+<div id="web3-hud-wrapper">
+  <div id="web3-hud-bar">
+    <div class="hud-metric">
+      <span class="hud-dot"></span>
+      <span>VISITAS:</span>
+      <span id="hud-visits" class="hud-value">0000</span>
+    </div>
+    <div class="hud-divider"></div>
+    <div class="hud-metric">
+      <span class="hud-dot wa"></span>
+      <span>WHATSAPP:</span>
+      <span id="hud-clicks" class="hud-value wa">0000</span>
+    </div>
+    <span id="hud-admin-badge">ADMIN</span>
+  </div>
+</div>
+
 <script>
-(function() {
-  const WORKER_URL = "https://workers.dev";
-
-  function actualizarHUD(visits, clicks) {
-    const elVisits = document.getElementById("hud-visits");
-    const elClicks = document.getElementById("hud-clicks");
-    if (elVisits && typeof visits === "number") {
-      elVisits.textContent = String(visits).padStart(4, "0");
-    }
-    if (elClicks && typeof clicks === "number") {
-      elClicks.textContent = String(clicks).padStart(4, "0");
-    }
-  }
-
-  // 1. Registrar visita al cargar la página y pintar el HUD
-  fetch(`${WORKER_URL}/track?type=visit`)
-    .then(res => res.json())
-    .then(data => {
-      if (data.ok) {
-        actualizarHUD(data.visits, data.whatsapp);
-      }
-    })
-    .catch(() => {});
-
-  // 2. Detectar clic en enlaces de WhatsApp (wa.me o whatsapp.com) y actualizar al instante
-  document.addEventListener("click", function(e) {
-    const link = e.target.closest("a");
-    if (link && link.href && (link.href.includes("wa.me") || link.href.includes("whatsapp.com"))) {
-      fetch(`${WORKER_URL}/track?type=whatsapp`, { keepalive: true })
-        .then(res => res.json())
-        .then(data => {
-          if (data.ok) {
-            actualizarHUD(data.visits, data.whatsapp);
-          }
-        })
-        .catch(() => {});
-    }
-  });
-})();
-</script>
-
   (function() {
     const WORKER_URL = "https://contadorguillermo.asesoriasblockchain.workers.dev";
 
@@ -482,35 +460,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     </div></div>
 
 <!-- END AADS AD UNIT 2465491 -->
-<script>
-(function() {
-  const WORKER_URL = "https://contadorguillermo.asesoriasblockchain.workers.dev";
-
-  // 1. Registrar visita al cargar la página
-  fetch(`${WORKER_URL}/track?type=visit`)
-    .then(res => res.json())
-    .then(data => {
-      if (data.ok) {
-        // Actualiza los contadores en pantalla si tienes los IDs en tu HUD
-        const elVisits = document.getElementById("visit-count");
-        const elWa = document.getElementById("wa-count");
-        if (elVisits) elVisits.textContent = String(data.visits).padStart(4, "0");
-        if (elWa) elWa.textContent = String(data.whatsapp).padStart(4, "0");
-      }
-    })
-    .catch(() => {});
-
-  // 2. Detectar automáticamente cualquier clic en enlaces de WhatsApp (wa.me o https://whatsapp.com)
-  document.addEventListener("click", function(e) {
-    const link = e.target.closest("a");
-    if (link && link.href && (link.href.includes("wa.me") || link.href.includes("whatsapp.com"))) {
-      // keepalive: true asegura que el aviso se envíe aunque el usuario salte rápido a la app de WhatsApp
-      fetch(`${WORKER_URL}/track?type=whatsapp`, { keepalive: true }).catch(() => {});
-    }
-  });
-})();
-</script>
-
 </body>
 </html>
             
