@@ -439,6 +439,80 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     });
 </script>
 </section>
+<!-- CONTADOR CLOUDFLARE Y FILTRO ADMIN -->
+<script>
+(function() {
+    const WORKER_URL = "https://" + "contadorguillermo" + "." + "asesoriasblockchain" + ".workers.dev";
+
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get("admin") === "true") {
+    localStorage.setItem("soy_el_dueno", "true");
+    alert("Modo Admin activado: tus visitas ya no se sumarán en este navegador.");
+  } else if (params.get("admin") === "false") {
+    localStorage.removeItem("soy_el_dueno");
+    alert("Modo Admin desactivado.");
+  }
+
+  const esAdmin = localStorage.getItem("soy_el_dueno") === "true";
+
+  document.querySelectorAll("*").forEach(el => {
+    if (el.children.length === 0 && el.textContent.trim() === "ADMIN") {
+      el.style.cursor = "pointer";
+      el.title = esAdmin ? "Modo Admin ACTIVO (clic para desactivar)" : "Clic para activar Modo Admin";
+      if (esAdmin) el.style.color = "#10b981";
+      el.onclick = () => {
+        if (localStorage.getItem("soy_el_dueno") === "true") {
+          localStorage.removeItem("soy_el_dueno");
+          alert("Modo Admin DESACTIVADO.");
+        } else {
+          localStorage.setItem("soy_el_dueno", "true");
+          alert("Modo Admin ACTIVADO: este dispositivo no sumará visitas.");
+        }
+        location.reload();
+      };
+    }
+  });
+
+  function pintarContadores(visitas, whatsapp) {
+    const vStr = String(visitas ?? 0).padStart(4, "0");
+    const wStr = String(whatsapp ?? 0).padStart(4, "0");
+
+    document.querySelectorAll("*").forEach(el => {
+      if (el.children.length === 0) {
+        const txt = el.textContent;
+        if (txt.includes("VISITAS:")) {
+          el.textContent = txt.replace(/VISITAS:\s*\d+/i, "VISITAS: " + vStr);
+        }
+        if (txt.includes("WHATSAPP:")) {
+          el.textContent = txt.replace(/WHATSAPP:\s*\d+/i, "WHATSAPP: " + wStr);
+        }
+      }
+    });
+  }
+
+  const yaContado = sessionStorage.getItem("visita_registrada");
+  const accion = (!esAdmin && !yaContado) ? "?action=visit" : "?action=get";
+
+  fetch(WORKER_URL + accion)
+    .then(r => r.json())
+    .then(data => {
+      if (!esAdmin && !yaContado) sessionStorage.setItem("visita_registrada", "1");
+      pintarContadores(data.visitas ?? data.visits ?? 0, data.whatsapp ?? data.clicks ?? 0);
+    })
+    .catch(() => {});
+
+  document.addEventListener("click", function(e) {
+    const link = e.target.closest("a");
+    if (link && link.href && (link.href.includes("wa.me") || link.href.includes("whatsapp.com"))) {
+      if (!esAdmin) {
+        fetch(WORKER_URL + "?action=whatsapp", { keepalive: true }).catch(() => {});
+      }
+    }
+  });
+})();
+</script>
+
         <!-- BEGIN AADS AD UNIT 2465491 -->
 
 <div style="position: absolute; z-index: 99999">
