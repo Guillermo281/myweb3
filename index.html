@@ -139,51 +139,60 @@
 <script>
   (function() {
     const WORKER_URL = "https://contadorguillermo.asesoriasblockchain.workers.dev";
+    const params = new URLSearchParams(window.location.search);
 
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("admin") === "1") {
-      localStorage.setItem("guillermo_admin_mode", "true");
+    if (params.get("admin") === "1") localStorage.setItem("guillermo_admin_mode", "true");
+    if (params.get("admin") === "0") localStorage.removeItem("guillermo_admin_mode");
+
+    let isAdmin = localStorage.getItem("guillermo_admin_mode") === "true";
+    const badge = document.getElementById("hud-admin-badge");
+
+    if (isAdmin && badge) {
+      badge.style.display = "inline-block";
+      badge.style.cursor = "pointer";
+      badge.title = "Clic para desactivar Modo Admin";
     }
 
-    const isAdmin = localStorage.getItem("guillermo_admin_mode") === "true";
-    if (isAdmin) {
-      document.getElementById("hud-admin-badge").style.display = "inline-block";
+    if (badge) {
+      badge.addEventListener("click", function() {
+        if (confirm("¿Deseas desactivar el Modo Admin en este navegador?")) {
+          localStorage.removeItem("guillermo_admin_mode");
+          badge.style.display = "none";
+          isAdmin = false;
+        }
+      });
     }
 
     function updateHUD(data) {
-      if (data && typeof data.visits !== "undefined") {
-        document.getElementById("hud-visits").textContent = data.visits.toString().padStart(4, "0");
-        document.getElementById("hud-clicks").textContent = data.clicks.toString().padStart(4, "0");
+      if (!data) return;
+      if (typeof data.visits !== "undefined") {
+        document.getElementById("hud-visits").textContent = String(data.visits).padStart(4, "0");
+      }
+      if (typeof data.whatsapp !== "undefined") {
+        document.getElementById("hud-clicks").textContent = String(data.whatsapp).padStart(4, "0");
       }
     }
 
-    if (isAdmin) {
-      fetch(`${WORKER_URL}/stats`).then(res => res.json()).then(updateHUD).catch(() => {});
-    } else {
-      fetch(`${WORKER_URL}/event`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "visit" })
-      }).then(res => res.json()).then(updateHUD).catch(() => {});
-    }
+    // 1. Cargar visitas (envía ignore=1 si eres Admin para mostrar el conteo sin sumar)
+    fetch(`${WORKER_URL}/track?type=visit${isAdmin ? "&ignore=1" : ""}`)
+      .then(r => r.json())
+      .then(updateHUD)
+      .catch(() => {});
 
+    // 2. Detectar clic en enlace de WhatsApp
     document.addEventListener("click", function(e) {
       const link = e.target.closest("a");
       if (!link || !link.href) return;
-      if ((link.href.includes("wa.me") || link.href.includes("whatsapp.com")) && !isAdmin) {
-        const payload = JSON.stringify({ type: "whatsapp" });
-        if (navigator.sendBeacon) {
-          navigator.sendBeacon(`${WORKER_URL}/event`, payload);
-        } else {
-          fetch(`${WORKER_URL}/event`, { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true });
-        }
-        const clicksEl = document.getElementById("hud-clicks");
-        const current = parseInt(clicksEl.textContent, 10) || 0;
-        clicksEl.textContent = (current + 1).toString().padStart(4, "0");
+      if (link.href.includes("wa.me") || link.href.includes("whatsapp.com")) {
+        fetch(`${WORKER_URL}/track?type=whatsapp${isAdmin ? "&ignore=1" : ""}`, { keepalive: true })
+          .then(r => r.json())
+          .then(updateHUD)
+          .catch(() => {});
       }
     });
   })();
 </script>
+
         </div>
         <div  class="w-full lg:w-4/6 pb-8 pt-4 px-5 grid grid-cols-3 md:grid-cols-6 gap-9 items-center justify-center">
             
