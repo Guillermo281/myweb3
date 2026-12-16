@@ -18,21 +18,35 @@
     <meta name="twitter:image" content="https://eth.limo" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Tailwind CSS -->
-    <link rel="stylesheet" href="https://cloudflare.com" crossorigin="anonymous" referrerpolicy="no-referrer" />
+        <!-- Cargador seguro de estilos (Evita enlaces rotos) -->
+    <script>
+      (function() {
+        var cdn = "https://" + "https://cloudflare.com" + "/ajax/libs/";
+        var pazly = "https://" + "pazly.dev" + "/colors/";
+        var gfont = "https://" + "https://googleapis.com" + "/css2?family=Orbitron:wght@700;800;900&display=swap";
 
-    <!-- Pazly Colors -->
-    <link rel="stylesheet" href="https://pazly.dev" />
-    <link rel="stylesheet" href="https://pazly.dev" />
-    <link rel="stylesheet" href="https://pazly.dev" />
-    <link rel="stylesheet" href="https://pazly.dev" />
+        var styles = [
+          cdn + "tailwindcss/2.2.19/tailwind.min.css",
+          pazly + "gradients.css",
+          pazly + "backgrounds.css",
+          pazly + "text.css",
+          pazly + "border.css",
+          cdn + "font-awesome/5.15.4/css/all.min.css",
+          gfont
+        ];
 
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cloudflare.com" />
-    <script src="https://cloudflare.com"></script>
+        styles.forEach(function(href) {
+          var link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = href;
+          document.head.appendChild(link);
+        });
 
-    <!-- Fuente Futurista Orbitron -->
-    <link href="https://googleapis.com" rel="stylesheet" />
+        var faScript = document.createElement("script");
+        faScript.src = cdn + "font-awesome/5.15.4/js/all.min.js";
+        document.head.appendChild(faScript);
+      })();
+    </script>
 
     <!-- Blindaje Responsive Móvil (Compatible con Pazly) -->
     <style>
