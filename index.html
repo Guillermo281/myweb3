@@ -425,11 +425,12 @@ CEO: (₿) guillermoacosta.eth (Ξ)
 </section>
 
 <!-- TERMINALES DE PAGO CYBERPUNK HUD (METAMASK + WOMPI) -->
-<section id="terminales-pago-web3" class="w-full py-12 px-4" style="background-color:#000000;font-family:'Orbitron',sans-serif;">
+<section id="terminales-pago-web3" style="width:100%;max-width:100%;padding:48px 16px;background-color:#000000;font-family:'Orbitron',sans-serif;box-sizing:border-box;overflow-x:hidden;">
   <style>
-    .hud-grid{max-width:1020px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
-    @media(max-width:820px){.hud-grid{grid-template-columns:1fr;max-width:400px}}
-    .hud-box{background:radial-gradient(circle at top,#0a192f 0%,#02060c 100%);border:2px solid #00f0ff;border-radius:18px;padding:22px 18px;box-shadow:0 0 22px rgba(0,240,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box}
+    #terminales-pago-web3, #terminales-pago-web3 * { box-sizing: border-box; }
+    .hud-grid{width:100%;max-width:1020px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+    @media(max-width:820px){.hud-grid{grid-template-columns:minmax(0,1fr);max-width:400px}}
+    .hud-box{width:100%;max-width:100%;min-width:0;background:radial-gradient(circle at top,#0a192f 0%,#02060c 100%);border:2px solid #00f0ff;border-radius:18px;padding:22px 18px;box-shadow:0 0 22px rgba(0,240,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden}
     .hud-box.wompi{border-color:#fbbf24;box-shadow:0 0 22px rgba(251,191,36,.16)}
     .hud-t1{font-size:1.2rem;font-weight:800;color:#38bdf8;text-align:center;text-shadow:0 0 10px rgba(0,240,255,.7);margin:0 0 4px}
     .hud-t2{font-size:.82rem;font-weight:700;color:#fbbf24;text-align:center;letter-spacing:.08em;margin:0 0 14px}
@@ -440,10 +441,10 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     .hud-box.wompi .hud-scan{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
     @keyframes hscan{0%,100%{top:12px;opacity:.4}50%{top:184px;opacity:1}}
     .hud-txt{font-family:monospace;font-size:.72rem;color:#94a3b8;text-align:center;margin-bottom:12px}
-    .hud-bar{width:100%;background:rgba(15,23,42,.9);border:1px solid rgba(56,189,248,.35);border-radius:9px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;box-sizing:border-box}
-    .hud-addr{font-family:monospace;font-size:.75rem;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .hud-cp{background:rgba(0,240,255,.15);border:1px solid #00f0ff;color:#00f0ff;font-family:'Orbitron',sans-serif;font-size:.65rem;font-weight:700;padding:5px 9px;border-radius:6px;cursor:pointer}
-    .hud-btn1,.hud-btn2{width:100%;border:none;border-radius:10px;padding:12px 14px;font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:900;cursor:pointer;text-align:center;text-decoration:none;display:block;box-sizing:border-box}
+    .hud-bar{width:100%;max-width:100%;background:rgba(15,23,42,.9);border:1px solid rgba(56,189,248,.35);border-radius:9px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+    .hud-addr{font-family:monospace;font-size:.75rem;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .hud-cp{background:rgba(0,240,255,.15);border:1px solid #00f0ff;color:#00f0ff;font-family:'Orbitron',sans-serif;font-size:.65rem;font-weight:700;padding:5px 9px;border-radius:6px;cursor:pointer;flex-shrink:0}
+    .hud-btn1,.hud-btn2{width:100%;border:none;border-radius:10px;padding:12px 14px;font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:900;cursor:pointer;text-align:center;text-decoration:none;display:block}
     .hud-btn1{background:linear-gradient(90deg,#f59e0b,#fbbf24,#f59e0b);color:#090d16;box-shadow:0 0 15px rgba(251,191,36,.45)}
     .hud-btn2{background:linear-gradient(90deg,#0284c7,#00f0ff,#0284c7);color:#020617;box-shadow:0 0 15px rgba(0,240,255,.45)}
     .hud-ft{margin-top:10px;font-family:monospace;font-size:.62rem;color:#64748b;text-align:center}
