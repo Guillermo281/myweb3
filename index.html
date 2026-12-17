@@ -551,7 +551,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         </div>
     </div>
 </section>
-<!-- INICIO MURO DE FIRMAS WEB3 v7 -->
+<!-- INICIO MURO DE FIRMAS WEB3 v8 -->
 <div id="web3-guestbook-wrapper">
   <div id="web3-guestbook-container">
     <style>
@@ -667,6 +667,21 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         opacity: 0.65;
         cursor: not-allowed;
       }
+      #web3-guestbook-container .gb-deeplink-btn {
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+        padding: 9px;
+        background: rgba(0, 240, 255, 0.12);
+        border: 1px solid #00f0ff;
+        border-radius: 8px;
+        color: #00f0ff;
+        font-weight: 700;
+        font-size: 0.78rem;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+      }
       #web3-guestbook-container .gb-subtext {
         text-align: center;
         font-size: 0.7rem;
@@ -781,12 +796,13 @@ CEO: (₿) guillermoacosta.eth (Ξ)
 
     <div class="gb-status-bar">
       <span><span class="gb-status-dot"></span>STATUS: LIVE // CLOUDFLARE WORKER</span>
-      <span id="gb-wallet-indicator">WALLET: READY</span>
+      <span id="gb-wallet-indicator">WALLET: CHECKING...</span>
     </div>
 
     <div class="gb-form-box">
       <textarea id="gb-message-input" class="gb-textarea" maxlength="220" placeholder="Mensaje de visita... (ej. ¡Saludos desde Bogotá! 🚀)"></textarea>
       <button id="gb-sign-btn" class="gb-btn-sign" type="button" onclick="gbSignGuestbook()">🦊 CONECTAR Y FIRMAR VISITA</button>
+      <a id="gb-mobile-link" class="gb-deeplink-btn" href="https://metamask.app.link/dapp/guillermoacost.com" style="display:none;">📲 ABRIR EN LA APP DE METAMASK (MÓVIL / TABLET)</a>
       <div class="gb-subtext">Firma criptográfica gratuita • Sin costo de gas</div>
     </div>
 
@@ -802,6 +818,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         const OWNER_ENS = "guillermoacost.eth";
         const WORKER_API_URL = "https://contadorguillermo.asesoriasblockchain.workers.dev/firmas";
 
+        let detectedProviders = [];
         let signaturesData = [
           {
             address: OWNER_WALLET,
@@ -812,6 +829,60 @@ CEO: (₿) guillermoacosta.eth (Ξ)
             pinned: true
           }
         ];
+
+        // Descubrimiento EIP-6963 (estándar moderno de MetaMask en Chrome/PC)
+        window.addEventListener("eip6963:announceProvider", function(event) {
+          if (event && event.detail && event.detail.provider) {
+            detectedProviders.push(event.detail);
+            updateWalletBadge();
+          }
+        });
+        window.dispatchEvent(new Event("eip6963:requestProvider"));
+
+        function isMobileOrTablet() {
+          const ua = navigator.userAgent || "";
+          return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
+                 (navigator.maxTouchPoints && navigator.maxTouchPoints > 1 && /Macintosh|Linux/i.test(ua));
+        }
+
+        function getBestProvider() {
+          // 1. Buscar MetaMask vía EIP-6963
+          if (detectedProviders.length > 0) {
+            const mm6963 = detectedProviders.find(function(d) {
+              return d.info && (d.info.rdns === "io.metamask" || (d.info.name && d.info.name.toLowerCase().includes("metamask")));
+            });
+            if (mm6963) return mm6963.provider;
+            return detectedProviders[0].provider;
+          }
+          // 2. Buscar vía window.ethereum clásico
+          if (typeof window.ethereum !== "undefined") {
+            if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
+              const mm = window.ethereum.providers.find(function(p) { return p.isMetaMask; });
+              return mm || window.ethereum.providers[0];
+            }
+            return window.ethereum;
+          }
+          return null;
+        }
+
+        function updateWalletBadge() {
+          const statusEl = document.getElementById("gb-wallet-indicator");
+          const mobileLinkEl = document.getElementById("gb-mobile-link");
+          const prov = getBestProvider();
+          const cleanHost = window.location.host + window.location.pathname;
+          if (mobileLinkEl && cleanHost) {
+            mobileLinkEl.href = "https://metamask.app.link/dapp/" + cleanHost;
+          }
+          if (prov) {
+            if (statusEl) statusEl.textContent = "WALLET: DETECTED ✅";
+            if (mobileLinkEl) mobileLinkEl.style.display = "none";
+          } else if (isMobileOrTablet()) {
+            if (statusEl) statusEl.textContent = "WALLET: MOBILE APP";
+            if (mobileLinkEl) mobileLinkEl.style.display = "block";
+          } else {
+            if (statusEl) statusEl.textContent = "WALLET: NOT FOUND";
+          }
+        }
 
         function generateBlockie(address) {
           const canvas = document.createElement('canvas');
@@ -929,16 +1000,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
           renderList();
         }
 
-        function getEthereumProvider() {
-          if (typeof window.ethereum === 'undefined') return null;
-          if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
-            const mm = window.ethereum.providers.find(function(p) { return p.isMetaMask; });
-            if (mm) return mm;
-            return window.ethereum.providers[0];
-          }
-          return window.ethereum;
-        }
-
         function withTimeout(promise, ms, timeoutMsg) {
           return Promise.race([
             promise,
@@ -959,19 +1020,17 @@ CEO: (₿) guillermoacosta.eth (Ξ)
             return;
           }
 
-          const provider = getEthereumProvider();
-          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          const provider = getBestProvider();
 
-          // En móvil/tablet fuera del navegador de MetaMask: abrir Deep Link oficial de MetaMask
-          if (!provider && isMobile) {
-            const cleanUrl = window.location.href.replace(/^https?:\/\//, '');
-            const mmDeepLink = 'https://metamask.app.link/dapp/' + cleanUrl;
-            window.location.href = mmDeepLink;
+          // Si no hay provider y es móvil/tablet (incluyendo modo escritorio en tablet), abrir Deep Link real
+          if (!provider && isMobileOrTablet()) {
+            const cleanUrl = window.location.host + window.location.pathname;
+            window.location.assign("https://metamask.app.link/dapp/" + cleanUrl);
             return;
           }
 
           if (!provider) {
-            alert("No se detectó MetaMask ni otra wallet Web3. En PC instala la extensión de MetaMask; en móvil abre esta página desde la app de MetaMask.");
+            alert("No se detectó MetaMask en este navegador. Si estás en modo incógnito, habilita la extensión de MetaMask o usa una ventana normal.");
             return;
           }
 
@@ -979,11 +1038,19 @@ CEO: (₿) guillermoacosta.eth (Ξ)
             btnEl.disabled = true;
             btnEl.textContent = "⏳ CONECTANDO WALLET...";
 
-            const accounts = await withTimeout(
-              provider.request({ method: 'eth_requestAccounts' }),
-              15000,
-              "Tiempo agotado. Haz clic en el icono de MetaMask arriba a la derecha para desbloquear tu wallet y vuelve a intentarlo."
-            );
+            // Primero verificar si ya hay cuentas autorizadas (evita bloqueos en Chrome)
+            let accounts = [];
+            try {
+              accounts = await provider.request({ method: 'eth_accounts' });
+            } catch (e) {}
+
+            if (!accounts || accounts.length === 0) {
+              accounts = await withTimeout(
+                provider.request({ method: 'eth_requestAccounts' }),
+                15000,
+                "La ventana de MetaMask no respondió. Haz clic en el icono del zorro 🦊 arriba a la derecha en tu navegador para abrirlo."
+              );
+            }
 
             const userAddress = accounts[0];
             statusEl.textContent = "WALLET: " + shortAddr(userAddress);
@@ -992,14 +1059,14 @@ CEO: (₿) guillermoacosta.eth (Ξ)
             const dateStr = now.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
             const payload = "Muro de Visitas Web3 - " + OWNER_ENS + "\n\nMensaje: " + message + "\nFecha: " + dateStr + "\nGas: 0 ETH";
 
-            btnEl.textContent = "✍️ FIRMA EN TU WALLET (0 GAS)...";
+            btnEl.textContent = "✍️ CONFIRMA EN METAMASK (0 GAS)...";
             const sig = await withTimeout(
               provider.request({
                 method: 'personal_sign',
                 params: [payload, userAddress]
               }),
               30000,
-              "No se confirmó la firma en MetaMask a tiempo. Abre la extensión de MetaMask e inténtalo de nuevo."
+              "Abre la extensión de MetaMask arriba a la derecha para confirmar la firma."
             );
 
             const isOwner = userAddress.toLowerCase() === OWNER_WALLET;
@@ -1057,12 +1124,14 @@ CEO: (₿) guillermoacosta.eth (Ξ)
           }
         };
 
+        setTimeout(updateWalletBadge, 400);
         loadFromWorker();
       })();
     </script>
   </div>
 </div>
-<!-- FIN MURO DE FIRMAS WEB3 v7 -->
+<!-- FIN MURO DE FIRMAS WEB3 v8 -->
+
 
 
 <section xmlns="http://www.w3.org/1999/xhtml"  class="w-full bg-p-black">
