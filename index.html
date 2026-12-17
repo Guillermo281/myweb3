@@ -551,10 +551,17 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         </div>
     </div>
 </section>
-<!-- INICIO MURO DE FIRMAS WEB3 -->
-<div id="web3-guestbook-wrapper" style="width: 100%; padding: 15px 18px; box-sizing: border-box; display: flex; justify-content: center;">
+<!-- INICIO MURO DE FIRMAS WEB3 v7 -->
+<div id="web3-guestbook-wrapper">
   <div id="web3-guestbook-container">
     <style>
+      #web3-guestbook-wrapper {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding: 15px 18px;
+        box-sizing: border-box;
+      }
       #web3-guestbook-container {
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         width: 100%;
@@ -564,7 +571,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         border: 2px solid #00f0ff;
         border-radius: 16px;
         box-shadow: 0 0 25px rgba(0, 240, 255, 0.25), inset 0 0 15px rgba(0, 240, 255, 0.1);
-        padding: 18px 16px;
+        padding: 18px;
         color: #e0f7fa;
         box-sizing: border-box;
         text-align: left;
@@ -577,12 +584,12 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         border: 1px solid rgba(0, 240, 255, 0.35);
         background: rgba(0, 240, 255, 0.05);
         border-radius: 10px;
-        padding: 11px 10px;
+        padding: 10px 8px;
         margin-bottom: 10px;
       }
       #web3-guestbook-container .gb-title {
         margin: 0;
-        font-size: 1.32rem;
+        font-size: 1.3rem;
         font-weight: 800;
         letter-spacing: 1.4px;
         color: #00f0ff;
@@ -590,7 +597,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
       }
       #web3-guestbook-container .gb-badge-gas {
         display: inline-block;
-        margin-top: 6px;
+        margin-top: 5px;
         padding: 3px 11px;
         font-size: 0.7rem;
         font-weight: 700;
@@ -607,7 +614,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         font-size: 0.66rem;
         color: #64b5f6;
         margin-bottom: 10px;
-        padding: 0 4px;
+        padding: 0 2px;
       }
       #web3-guestbook-container .gb-status-dot {
         display: inline-block;
@@ -632,7 +639,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         border: 1px solid rgba(0, 240, 255, 0.3);
         border-radius: 8px;
         color: #ffffff;
-        padding: 10px;
+        padding: 9px;
         font-size: 0.88rem;
         resize: none;
         outline: none;
@@ -651,13 +658,13 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         border-radius: 8px;
         color: #0b1116;
         font-weight: 800;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
         letter-spacing: 0.5px;
         cursor: pointer;
         box-shadow: 0 0 12px rgba(255, 193, 7, 0.4);
       }
       #web3-guestbook-container .gb-btn-sign:disabled {
-        opacity: 0.6;
+        opacity: 0.65;
         cursor: not-allowed;
       }
       #web3-guestbook-container .gb-subtext {
@@ -724,20 +731,20 @@ CEO: (₿) guillermoacosta.eth (Ξ)
       }
       #web3-guestbook-container .gb-author {
         font-weight: 700;
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         color: #ffffff;
       }
       #web3-guestbook-container .gb-pin-tag {
-        font-size: 0.63rem;
+        font-size: 0.62rem;
         background: #ffd54f;
         color: #07131e;
         font-weight: 800;
-        padding: 1px 6px;
+        padding: 1px 5px;
         border-radius: 4px;
         margin-left: 5px;
       }
       #web3-guestbook-container .gb-verified-badge {
-        font-size: 0.64rem;
+        font-size: 0.63rem;
         color: #00e676;
         border: 1px solid rgba(0, 230, 118, 0.5);
         background: rgba(0, 230, 118, 0.1);
@@ -746,7 +753,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         white-space: nowrap;
       }
       #web3-guestbook-container .gb-msg {
-        margin: 4px 0;
+        margin: 3px 0;
         font-size: 0.83rem;
         color: #e0f2f1;
         line-height: 1.35;
@@ -762,7 +769,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         padding-top: 9px;
         border-top: 1px solid rgba(0, 240, 255, 0.25);
         text-align: center;
-        font-size: 0.66rem;
+        font-size: 0.65rem;
         color: #80deea;
       }
     </style>
@@ -797,7 +804,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
 
         let signaturesData = [
           {
-            address: "0xC84933485ED547D7AD636d25399A6D26Dd4116F2",
+            address: OWNER_WALLET,
             ens: OWNER_ENS,
             message: "¡Bienvenidos a mi espacio Web3! Deja tu firma criptográfica verificada sin pagar gas.",
             date: "17/12/2026",
@@ -870,7 +877,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
 
             const author = document.createElement('span');
             author.className = 'gb-author';
-            const ensLabel = item.ens || (isPin ? OWNER_ENS : "");
+            const ensLabel = isPin ? OWNER_ENS : item.ens;
             author.textContent = ensLabel
               ? ensLabel + ' • ' + shortAddr(item.address)
               : shortAddr(item.address) + ' • visitor';
@@ -922,6 +929,25 @@ CEO: (₿) guillermoacosta.eth (Ξ)
           renderList();
         }
 
+        function getEthereumProvider() {
+          if (typeof window.ethereum === 'undefined') return null;
+          if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
+            const mm = window.ethereum.providers.find(function(p) { return p.isMetaMask; });
+            if (mm) return mm;
+            return window.ethereum.providers[0];
+          }
+          return window.ethereum;
+        }
+
+        function withTimeout(promise, ms, timeoutMsg) {
+          return Promise.race([
+            promise,
+            new Promise(function(_, reject) {
+              setTimeout(function() { reject(new Error(timeoutMsg)); }, ms);
+            })
+          ]);
+        }
+
         window.gbSignGuestbook = async function() {
           const inputEl = document.getElementById('gb-message-input');
           const btnEl = document.getElementById('gb-sign-btn');
@@ -932,8 +958,20 @@ CEO: (₿) guillermoacosta.eth (Ξ)
             alert("Escribe un mensaje antes de firmar.");
             return;
           }
-          if (typeof window.ethereum === 'undefined') {
-            alert("No se detectó MetaMask ni otra wallet Web3 en este navegador.");
+
+          const provider = getEthereumProvider();
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+          // En móvil/tablet fuera del navegador de MetaMask: abrir Deep Link oficial de MetaMask
+          if (!provider && isMobile) {
+            const cleanUrl = window.location.href.replace(/^https?:\/\//, '');
+            const mmDeepLink = 'https://metamask.app.link/dapp/' + cleanUrl;
+            window.location.href = mmDeepLink;
+            return;
+          }
+
+          if (!provider) {
+            alert("No se detectó MetaMask ni otra wallet Web3. En PC instala la extensión de MetaMask; en móvil abre esta página desde la app de MetaMask.");
             return;
           }
 
@@ -941,21 +979,30 @@ CEO: (₿) guillermoacosta.eth (Ξ)
             btnEl.disabled = true;
             btnEl.textContent = "⏳ CONECTANDO WALLET...";
 
-            const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+            const accounts = await withTimeout(
+              provider.request({ method: 'eth_requestAccounts' }),
+              15000,
+              "Tiempo agotado. Haz clic en el icono de MetaMask arriba a la derecha para desbloquear tu wallet y vuelve a intentarlo."
+            );
+
             const userAddress = accounts[0];
-            const isOwner = userAddress.toLowerCase() === OWNER_WALLET;
-            statusEl.textContent = isOwner ? "WALLET: " + OWNER_ENS : "WALLET: " + shortAddr(userAddress);
+            statusEl.textContent = "WALLET: " + shortAddr(userAddress);
 
             const now = new Date();
             const dateStr = now.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
             const payload = "Muro de Visitas Web3 - " + OWNER_ENS + "\n\nMensaje: " + message + "\nFecha: " + dateStr + "\nGas: 0 ETH";
 
             btnEl.textContent = "✍️ FIRMA EN TU WALLET (0 GAS)...";
-            const sig = await window.ethereum.request({
-              method: 'personal_sign',
-              params: [payload, userAddress]
-            });
+            const sig = await withTimeout(
+              provider.request({
+                method: 'personal_sign',
+                params: [payload, userAddress]
+              }),
+              30000,
+              "No se confirmó la firma en MetaMask a tiempo. Abre la extensión de MetaMask e inténtalo de nuevo."
+            );
 
+            const isOwner = userAddress.toLowerCase() === OWNER_WALLET;
             const entry = {
               address: userAddress,
               ens: isOwner ? OWNER_ENS : "",
@@ -967,20 +1014,33 @@ CEO: (₿) guillermoacosta.eth (Ξ)
             };
 
             if (WORKER_API_URL) {
-              await fetch(WORKER_API_URL, {
+              const postRes = await fetch(WORKER_API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(entry)
               });
+              if (postRes.ok) {
+                const postData = await postRes.json();
+                if (Array.isArray(postData.signatures)) {
+                  signaturesData = postData.signatures;
+                } else {
+                  if (isOwner) {
+                    signaturesData = signaturesData.filter(function(s) {
+                      return !(s.pinned || (s.address && s.address.toLowerCase() === OWNER_WALLET));
+                    });
+                  }
+                  signaturesData.unshift(entry);
+                }
+              }
+            } else {
+              if (isOwner) {
+                signaturesData = signaturesData.filter(function(s) {
+                  return !(s.pinned || (s.address && s.address.toLowerCase() === OWNER_WALLET));
+                });
+              }
+              signaturesData.unshift(entry);
             }
 
-            if (isOwner) {
-              signaturesData = signaturesData.filter(function(item) {
-                return !(item.pinned || (item.address && item.address.toLowerCase() === OWNER_WALLET));
-              });
-            }
-
-            signaturesData.unshift(entry);
             renderList();
             inputEl.value = "";
             btnEl.textContent = "✅ ¡VISITA FIRMADA!";
@@ -991,6 +1051,9 @@ CEO: (₿) guillermoacosta.eth (Ξ)
           } catch (err) {
             btnEl.textContent = "🦊 CONECTAR Y FIRMAR VISITA";
             btnEl.disabled = false;
+            if (err && err.code !== 4001 && err.message) {
+              alert(err.message);
+            }
           }
         };
 
@@ -999,7 +1062,8 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     </script>
   </div>
 </div>
-<!-- FIN MURO DE FIRMAS WEB3 -->
+<!-- FIN MURO DE FIRMAS WEB3 v7 -->
+
 
 <section xmlns="http://www.w3.org/1999/xhtml"  class="w-full bg-p-black">
     <div  class="flex flex-row flex-wrap container mx-auto justify-center gap-4">
