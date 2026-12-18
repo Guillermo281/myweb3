@@ -1281,6 +1281,483 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     </div></div>
 
 <!-- END AADS AD UNIT 2465491 -->
+
+<!-- CONSULTOR IA WEB3 - ESTILO HUD FUTURISTA -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Share+Tech+Mono&display=swap');
+
+  .ai-robot-launcher {
+    position: fixed !important;
+    bottom: 95px !important;
+    right: 20px !important;
+    z-index: 2147483647 !important;
+    pointer-events: auto !important;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-robot-launcher:hover,
+  .ai-robot-launcher:active {
+    transform: translateY(-4px) scale(1.04);
+  }
+
+  .robot-orb {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 243, 255, 0.25) 0%, #040911 75%);
+    border: 2px solid #00f3ff;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.65), inset 0 0 12px rgba(0, 243, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .robot-orb::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(0, 243, 255, 0.6);
+    animation: spinOrb 12s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes spinOrb {
+    100% { transform: rotate(360deg); }
+  }
+
+  .robot-badge {
+    margin-top: -8px;
+    background: #040911;
+    border: 1px solid #00f3ff;
+    color: #00f3ff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+    z-index: 2;
+  }
+
+  .ai-hud-window {
+    position: fixed !important;
+    bottom: 175px !important;
+    right: 20px !important;
+    width: 375px;
+    max-width: calc(100vw - 32px);
+    background: rgba(5, 13, 24, 0.97);
+    border: 1.5px solid #00f3ff;
+    box-shadow: 0 0 28px rgba(0, 243, 255, 0.35), inset 0 0 20px rgba(0, 243, 255, 0.1);
+    border-radius: 10px;
+    z-index: 2147483647 !important;
+    pointer-events: auto !important;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: 'Share Tech Mono', monospace;
+    backdrop-filter: blur(8px);
+  }
+
+  .ai-hud-window.active {
+    display: flex !important;
+    animation: hudFadeIn 0.25s ease-out;
+  }
+
+  @keyframes hudFadeIn {
+    from { opacity: 0; transform: translateY(15px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .ai-hud-header {
+    padding: 14px 16px;
+    background: linear-gradient(90deg, rgba(0, 243, 255, 0.15) 0%, rgba(4, 9, 17, 0.9) 100%);
+    border-bottom: 1px solid rgba(0, 243, 255, 0.4);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .ai-hud-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #00f3ff;
+    letter-spacing: 1.5px;
+    text-shadow: 0 0 8px rgba(0, 243, 255, 0.6);
+    margin: 0 0 4px 0;
+  }
+
+  .ai-hud-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    color: #00ff88;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    background: #00ff88;
+    border-radius: 50%;
+    box-shadow: 0 0 6px #00ff88;
+  }
+
+  .version-tag {
+    border: 1px solid #ffaa00;
+    color: #ffaa00;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 0.68rem;
+  }
+
+  .ai-hud-close {
+    background: none;
+    border: none;
+    color: #8ba3b8;
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 6px;
+  }
+  .ai-hud-close:hover { color: #00f3ff; }
+
+  .ai-hud-messages {
+    padding: 14px;
+    height: 250px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #00f3ff #040911;
+  }
+
+  .msg-user {
+    align-self: flex-end;
+    background: rgba(0, 119, 182, 0.28);
+    border: 1px solid rgba(0, 243, 255, 0.5);
+    color: #e0f7ff;
+    padding: 10px 12px;
+    border-radius: 8px 8px 0 8px;
+    max-width: 82%;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .msg-time {
+    display: block;
+    font-size: 0.65rem;
+    color: #7da2b8;
+    text-align: right;
+    margin-top: 4px;
+  }
+
+  .msg-bot-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 94%;
+  }
+
+  .mini-bot-avatar {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 50%;
+    border: 1px solid #00f3ff;
+    background: #040911;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 8px rgba(0, 243, 255, 0.4);
+  }
+
+  .msg-bot-bubble {
+    background: rgba(6, 18, 32, 0.9);
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    color: #ffffff;
+    padding: 11px 13px;
+    border-radius: 0 8px 8px 8px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    white-space: pre-line;
+    box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.06);
+  }
+
+  .typing-cursor::after {
+    content: '_';
+    color: #00f3ff;
+    font-weight: bold;
+    animation: blinkCursor 0.7s infinite;
+  }
+
+  @keyframes blinkCursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .ai-hud-actions {
+    padding: 8px 14px;
+    display: flex;
+    gap: 8px;
+    border-top: 1px solid rgba(0, 243, 255, 0.2);
+    background: rgba(3, 8, 15, 0.95);
+  }
+
+  .action-btn {
+    flex: 1;
+    padding: 7px 8px;
+    border-radius: 5px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .btn-gold {
+    background: rgba(255, 170, 0, 0.14);
+    border: 1px solid #ffaa00;
+    color: #ffaa00;
+  }
+
+  .btn-cyan {
+    background: rgba(0, 243, 255, 0.14);
+    border: 1px solid #00f3ff;
+    color: #00f3ff;
+  }
+
+  .ai-hud-input-area {
+    display: flex;
+    padding: 10px 14px 12px;
+    background: #03070d;
+    border-top: 1px solid rgba(0, 243, 255, 0.3);
+    gap: 8px;
+  }
+
+  .ai-hud-input {
+    flex: 1;
+    background: rgba(0, 243, 255, 0.06);
+    border: 1px solid rgba(0, 243, 255, 0.45);
+    border-radius: 5px;
+    padding: 8px 12px;
+    color: #ffffff;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+  }
+
+  .ai-hud-send {
+    background: rgba(0, 243, 255, 0.15);
+    border: 1px solid #00f3ff;
+    color: #00f3ff;
+    border-radius: 5px;
+    padding: 0 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+
+<div class="ai-robot-launcher" id="aiRobotLauncher" role="button" tabindex="0" onclick="window.toggleAiHudWindow(event)">
+  <div class="robot-orb">
+    <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+      <line x1="32" y1="6" x2="32" y2="14" stroke="#00f3ff" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="32" cy="5" r="3" fill="#ffaa00"/>
+      <rect x="14" y="14" width="36" height="30" rx="9" fill="#071526" stroke="#00f3ff" stroke-width="2.5"/>
+      <rect x="19" y="21" width="26" height="14" rx="4" fill="#020810" stroke="#00f3ff" stroke-width="1.5"/>
+      <circle cx="26" cy="28" r="3.2" fill="#00f3ff"/>
+      <circle cx="38" cy="28" r="3.2" fill="#00f3ff"/>
+      <path d="M27 39H37" stroke="#ffaa00" stroke-width="2" stroke-linecap="round"/>
+      <rect x="8" y="23" width="4" height="12" rx="2" fill="#00f3ff"/>
+      <rect x="52" y="23" width="4" height="12" rx="2" fill="#00f3ff"/>
+      <path d="M22 48C22 45.7909 23.7909 44 26 44H38C40.2091 44 42 45.7909 42 48V52H22V48Z" fill="#071526" stroke="#00f3ff" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="robot-badge">IA WEB3</div>
+</div>
+
+<div class="ai-hud-window" id="aiHudWindow">
+  <div class="ai-hud-header">
+    <div>
+      <h4 class="ai-hud-title">CONSULTOR IA WEB3</h4>
+      <div class="ai-hud-status">
+        <span class="status-dot"></span> ONLINE <span class="version-tag">v1.4</span>
+      </div>
+    </div>
+    <button type="button" class="ai-hud-close" id="aiHudClose" onclick="window.closeAiHudWindow(event)">&times;</button>
+  </div>
+
+  <div class="ai-hud-messages" id="aiHudMessages">
+    <div class="msg-bot-row">
+      <div class="mini-bot-avatar">
+        <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+          <rect x="14" y="14" width="36" height="30" rx="9" fill="#071526" stroke="#00f3ff" stroke-width="3"/>
+          <circle cx="26" cy="28" r="4" fill="#00f3ff"/>
+          <circle cx="38" cy="28" r="4" fill="#00f3ff"/>
+        </svg>
+      </div>
+      <div class="msg-bot-bubble typing-cursor" id="welcomeMsg"></div>
+    </div>
+  </div>
+
+  <div class="ai-hud-actions">
+    <a href="https://wa.me/573234907731?text=Hola%20Guillermo,%20quiero%20agendar%20una%20consultor%C3%ADa%20en%20Metaverso%20/%20Web3" target="_blank" rel="noopener" class="action-btn btn-gold">
+      &#x2B22; Agendar en Metaverso
+    </a>
+    <a href="https://wa.me/573234907731?text=Hola%20Guillermo,%20vengo%20desde%20tu%20Consultor%20IA%20Web3" target="_blank" rel="noopener" class="action-btn btn-cyan">
+      &#x1F4AC; Hablar por WhatsApp
+    </a>
+  </div>
+
+  <form class="ai-hud-input-area" id="aiHudForm">
+    <input type="text" class="ai-hud-input" id="aiHudInput" placeholder="Escribe tu consulta Web3..." autocomplete="off" required />
+    <button type="submit" class="ai-hud-send" aria-label="Enviar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+      </svg>
+    </button>
+  </form>
+</div>
+
+<script>
+  (function() {
+    const WORKER_API_URL = "";
+    const chatWindow = document.getElementById('aiHudWindow');
+    const messagesBox = document.getElementById('aiHudMessages');
+    const form = document.getElementById('aiHudForm');
+    const input = document.getElementById('aiHudInput');
+    const welcomeEl = document.getElementById('welcomeMsg');
+    let welcomeTyped = false;
+
+    function typeWriterEffect(element, text, speed) {
+      element.textContent = '';
+      element.classList.add('typing-cursor');
+      let i = 0;
+      function type() {
+        if (i < text.length) {
+          element.textContent += text.charAt(i);
+          i++;
+          messagesBox.scrollTop = messagesBox.scrollHeight;
+          setTimeout(type, speed || 20);
+        }
+      }
+      type();
+    }
+
+    window.toggleAiHudWindow = function(e) {
+      if (e) e.stopPropagation();
+      if (chatWindow.classList.contains('active')) {
+        chatWindow.classList.remove('active');
+        chatWindow.style.display = 'none';
+      } else {
+        chatWindow.classList.add('active');
+        chatWindow.style.display = 'flex';
+        input.focus();
+        if (!welcomeTyped) {
+          welcomeTyped = true;
+          typeWriterEffect(
+            welcomeEl,
+            "Sistema inicializado. Soy el Consultor IA de Guillermo Acosta.
+
+¿Deseas estructurar una DAO para tu empresa, lanzar Smart Contracts o crear tu web descentralizada en IPFS?",
+            20
+          );
+        }
+      }
+    };
+
+    window.closeAiHudWindow = function(e) {
+      if (e) e.stopPropagation();
+      chatWindow.classList.remove('active');
+      chatWindow.style.display = 'none';
+    };
+
+    function getLocalWeb3Response(query) {
+      const q = query.toLowerCase();
+      if (q.includes('dao') || q.includes('empresa')) {
+        return "Para implementar una DAO en tu empresa definimos:
+
+1. Gobernanza & Tokenomics
+2. Smart Contracts auditados
+3. Tesorería multisig (Gnosis Safe).
+
+¿Quieres ver un caso de éxito o estructurar tus reglas?";
+      }
+      if (q.includes('web') || q.includes('ipfs') || q.includes('ens') || q.includes('descentralizada')) {
+        return "Desplegamos sitios 100% soberanos alojados en IPFS con dominio .ETH (ENS), sin servidores centrales ni censura.
+
+¿Ya tienes un dominio ENS registrado?";
+      }
+      if (q.includes('precio') || q.includes('costo') || q.includes('cotiz')) {
+        return "Cada arquitectura Web3 se diseña a medida según el alcance (DAO, Smart Contracts o DApp).
+
+Haz clic en 'Hablar por WhatsApp' abajo para evaluar tu proyecto directamente con Guillermo.";
+      }
+      return "Entendido. Podemos diseñar esa solución sobre red Ethereum o L2 con contratos inteligentes verificables.
+
+¿Prefieres agendar una sesión o escribirnos directo por WhatsApp?";
+    }
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const userDiv = document.createElement('div');
+      userDiv.className = 'msg-user';
+      userDiv.innerHTML = userText + '<span class="msg-time">' + now + '</span>';
+      messagesBox.appendChild(userDiv);
+      input.value = '';
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+
+      const botRow = document.createElement('div');
+      botRow.className = 'msg-bot-row';
+      botRow.innerHTML = '<div class="mini-bot-avatar"><svg width="20" height="20" viewBox="0 0 64 64" fill="none"><rect x="14" y="14" width="36" height="30" rx="9" fill="#071526" stroke="#00f3ff" stroke-width="3"/><circle cx="26" cy="28" r="4" fill="#00f3ff"/><circle cx="38" cy="28" r="4" fill="#00f3ff"/></svg></div><div class="msg-bot-bubble typing-cursor">Procesando consulta en nodo...</div>';
+      messagesBox.appendChild(botRow);
+      const botBubble = botRow.querySelector('.msg-bot-bubble');
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+
+      let replyText = "";
+      if (WORKER_API_URL) {
+        try {
+          const res = await fetch(WORKER_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: userText })
+          });
+          const data = await res.json();
+          replyText = data.reply || getLocalWeb3Response(userText);
+        } catch (err) {
+          replyText = getLocalWeb3Response(userText);
+        }
+      } else {
+        await new Promise(r => setTimeout(r, 450));
+        replyText = getLocalWeb3Response(userText);
+      }
+
+      typeWriterEffect(botBubble, replyText, 18);
+    });
+  })();
+</script>
+
 </body>
 </html>
             
