@@ -1478,7 +1478,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     z-index: 2;
   }
 
-  /* 5. MINI-TABLET CYBERPUNK HUD CENTRADA */
+ /* 5. MINI-TABLET CYBERPUNK HUD CENTRADA */
   #web3-hud-tablet {
     position: fixed;
     top: 50%;
@@ -1635,36 +1635,46 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     gap: 8px;
   }
   .hud-btn-meta {
-    background: #f59e0b;
-    color: #000000 !important;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 10.5px;
-    font-weight: 800;
-    padding: 8px 6px;
-    border-radius: 7px;
+    background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+    color: #050a14 !important;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 9px 8px;
+    border-radius: 10px;
     text-align: center;
     text-decoration: none;
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .hud-btn-meta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.8);
   }
   .hud-btn-wa {
-    background: #00e5ff;
-    color: #000000 !important;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 10.5px;
-    font-weight: 800;
-    padding: 8px 6px;
-    border-radius: 7px;
+    background: linear-gradient(180deg, #22d3ee 0%, #00e5ff 100%);
+    color: #050a14 !important;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 9px 8px;
+    border-radius: 10px;
     text-align: center;
     text-decoration: none;
-    box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .hud-btn-wa:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.8);
   }
   .hud-input-bar {
     padding: 10px 14px 14px 14px;
@@ -1692,7 +1702,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     font-size: 14px;
   }
 </style>
-
 <footer id="web3-footer-master">
   <!-- 1. TIRA BITCOIN MEMPOOL EN VIVO (DESPLAZAMIENTO CONTINUO) -->
   <div class="hud-mempool-wrap">
@@ -1789,12 +1798,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     </div>
     <button class="hud-tablet-close" id="hud-tablet-close" aria-label="Cerrar">✕</button>
   </div>
-  <div class="hud-chat-body" id="hud-chat-body">
-    <div class="hud-msg-bot-row">
-      <div class="hud-msg-bot-avatar">🤖</div>
-      <div class="hud-msg-bot-bubble" id="hud-welcome-msg">Hola, soy el asistente Web3 de Guillermo Acosta. Pregúntame sobre DAOs, Smart Contracts, Tokenomics o identidad ENS. _</div>
-    </div>
-  </div>
+  <div class="hud-chat-body" id="hud-chat-body"></div>
   <div class="hud-action-row">
     <a href="#oncyber-space" class="hud-btn-meta" id="hud-go-meta">◈ Agendar en Metaverso</a>
     <a href="https://wa.me/573234907731?text=Hola%20Guillermo,%20quisiera%20una%20asesor%C3%ADa%20Web3" target="_blank" rel="noopener" class="hud-btn-wa">💬 Hablar por WhatsApp</a>
@@ -1860,20 +1864,71 @@ CEO: (₿) guillermoacosta.eth (Ξ)
   var sendBtn = document.getElementById("hud-chat-send");
   var chatBody = document.getElementById("hud-chat-body");
 
+  var welcomeText = "Hola, soy el asistente Web3 de Guillermo Acosta. Pregúntame sobre DAOs, Smart Contracts, Tokenomics o identidad ENS. _";
+  var welcomeDelayTimer = null;
+  var activeTypingTimer = null;
+
+  function typeWriterEffect(el, text) {
+    if (activeTypingTimer) clearInterval(activeTypingTimer);
+    var idx = 0;
+    el.textContent = "";
+    activeTypingTimer = setInterval(function() {
+      el.textContent += text.charAt(idx);
+      idx++;
+      chatBody.scrollTop = chatBody.scrollHeight;
+      if (idx >= text.length) {
+        clearInterval(activeTypingTimer);
+        activeTypingTimer = null;
+      }
+    }, 35);
+  }
+
+  function startWelcomeSequence() {
+    if (welcomeDelayTimer) clearTimeout(welcomeDelayTimer);
+    if (activeTypingTimer) clearInterval(activeTypingTimer);
+    chatBody.innerHTML = "";
+
+    welcomeDelayTimer = setTimeout(function() {
+      var row = document.createElement("div");
+      row.className = "hud-msg-bot-row";
+      var av = document.createElement("div");
+      av.className = "hud-msg-bot-avatar";
+      av.textContent = "🤖";
+      var bub = document.createElement("div");
+      bub.className = "hud-msg-bot-bubble";
+      bub.id = "hud-welcome-msg";
+      row.appendChild(av);
+      row.appendChild(bub);
+      chatBody.appendChild(row);
+
+      typeWriterEffect(bub, welcomeText);
+    }, 2000);
+  }
+
+  function closeTablet() {
+    tablet.classList.remove("active");
+    if (welcomeDelayTimer) clearTimeout(welcomeDelayTimer);
+    if (activeTypingTimer) clearInterval(activeTypingTimer);
+    chatBody.innerHTML = "";
+  }
+
   if (launcher && tablet) {
     launcher.addEventListener("click", function() {
-      tablet.classList.toggle("active");
+      var isOpening = !tablet.classList.contains("active");
+      if (isOpening) {
+        chatBody.innerHTML = "";
+        tablet.classList.add("active");
+        startWelcomeSequence();
+      } else {
+        closeTablet();
+      }
     });
   }
   if (closeBtn && tablet) {
-    closeBtn.addEventListener("click", function() {
-      tablet.classList.remove("active");
-    });
+    closeBtn.addEventListener("click", closeTablet);
   }
   if (goMeta && tablet) {
-    goMeta.addEventListener("click", function() {
-      tablet.classList.remove("active");
-    });
+    goMeta.addEventListener("click", closeTablet);
   }
 
   function getBotReply(q) {
@@ -1890,20 +1945,11 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     return "Podemos ayudarte con arquitectura Blockchain, DAOs empresariales, Smart Contracts y dominios ENS. ¿Sobre qué tema deseas profundizar? _";
   }
 
-  function typeWriterEffect(el, text) {
-    var idx = 0;
-    el.textContent = "";
-    var timer = setInterval(function() {
-      el.textContent += text.charAt(idx);
-      idx++;
-      chatBody.scrollTop = chatBody.scrollHeight;
-      if (idx >= text.length) clearInterval(timer);
-    }, 18);
-  }
-
   function handleSend() {
     var val = (input.value || "").trim();
     if (!val) return;
+    if (welcomeDelayTimer) clearTimeout(welcomeDelayTimer);
+
     var uDiv = document.createElement("div");
     uDiv.className = "hud-msg-user";
     uDiv.textContent = val;
@@ -1933,7 +1979,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
   }
 })();
 </script>
-
 </body>
 </html>
             
