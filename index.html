@@ -1158,7 +1158,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
 </section>
 </section>
 <!-- Pazly Blocks Ends Here -->
-
 <!-- Pazly Scripts Start Here -->
 <section id="pazly-scripts-set" class="m-0 p-0 w-0 h-0">
         <!-- Smooth scrolling -->
@@ -1186,6 +1185,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     });
 </script>
 </section>
+
 <!-- CONTADOR CLOUDFLARE Y FILTRO ADMIN -->
 <script>
 (function() {
@@ -1260,502 +1260,678 @@ CEO: (₿) guillermoacosta.eth (Ξ)
 })();
 </script>
 
-        <!-- BEGIN AADS AD UNIT 2465491 -->
-
-<div style="position: absolute; z-index: 99999">
-      <input autocomplete="off" type="checkbox" id="aadsstickymxmnnpbl" hidden />
-      <div style="padding-top: 0; padding-bottom: auto;">
-        <div style="width:100%;height:auto;position:fixed;text-align:center;font-size:0;bottom:0;left:0;right:0;margin:auto">
-          <label for="aadsstickymxmnnpbl" style="top: 50%;transform: translateY(-50%);right:24px;; position: absolute;border-radius: 4px; background: rgba(248, 248, 249, 0.70); padding: 4px;z-index: 99999;cursor:pointer">
-            <svg fill="#000000" height="16px" width="16px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 490">
-              <polygon points="456.851,0 245,212.564 33.149,0 0.708,32.337 212.669,245.004 0.708,457.678 33.149,490 245,277.443 456.851,490 489.292,457.678 277.331,245.004 489.292,32.337 "/>
-            </svg>
-          </label>
-          <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;"><iframe data-aa=2465491 src=//acceptable.a-ads.com/2465491/?size=Adaptive style='border:0; padding:0; width:70%; height:auto; overflow:hidden; margin: auto'></iframe></div>
-        </div>
-        <style>
-      #aadsstickymxmnnpbl:checked + div {
-        display: none;
-      }
-    </style>
-    </div></div>
-
-<!-- END AADS AD UNIT 2465491 -->
-
-<!-- CONSULTOR IA WEB3 - ESTILO HUD FUTURISTA -->
+<!-- ===================================================================== -->
+<!-- BLOQUE FINAL WEB3: BITCOIN MEMPOOL + AADS + REDES + ANDROIDE IA HUD   -->
+<!-- ===================================================================== -->
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Share+Tech+Mono&display=swap');
-
-  .ai-robot-launcher {
-    position: fixed !important;
-    bottom: 95px !important;
-    right: 20px !important;
-    z-index: 2147483647 !important;
-    pointer-events: auto !important;
+  #web3-footer-master {
+    position: relative !important;
+    z-index: 50 !important;
+    width: 100% !important;
+    background: #000000 !important;
+    padding: 36px 14px 48px 14px !important;
+    box-sizing: border-box !important;
     display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 28px !important;
+    border-top: 1px solid rgba(0, 240, 255, 0.25) !important;
+  }
+
+  /* 1. TIRA BITCOIN MEMPOOL DESPLAZAMIENTO CONTINUO DERECHA A IZQUIERDA */
+  .hud-mempool-wrap {
+    width: 100%;
+    max-width: 980px;
+    background: rgba(5, 13, 24, 0.96);
+    border: 1px solid rgba(247, 147, 26, 0.55);
+    box-shadow: 0 0 18px rgba(247, 147, 26, 0.2), inset 0 0 10px rgba(247, 147, 26, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    height: 40px;
+    display: flex;
+    align-items: center;
+  }
+  .hud-mempool-badge {
+    background: linear-gradient(90deg, #f7931a, #d97706);
+    color: #000000;
+    font-family: 'Orbitron', 'Courier New', monospace;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 0 14px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 2;
+    flex-shrink: 0;
+    box-shadow: 4px 0 14px rgba(0, 0, 0, 0.85);
+  }
+  .hud-mempool-viewport {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+  .hud-mempool-track {
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    width: max-content !important;
+    will-change: transform;
+    animation: btcMempoolScroll 26s linear infinite !important;
+  }
+  .hud-mempool-wrap:hover .hud-mempool-track {
+    animation-play-state: paused !important;
+  }
+  .hud-mempool-segment {
+    display: inline-flex;
+    align-items: center;
+    gap: 22px;
+    padding-right: 44px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 13px;
+    color: #e2e8f0;
+  }
+  .mp-tag { color: #94a3b8; font-weight: bold; }
+  .mp-val { color: #fbbf24; font-weight: bold; text-shadow: 0 0 8px rgba(251, 191, 36, 0.55); }
+  .mp-cyan { color: #00f0ff; font-weight: bold; text-shadow: 0 0 8px rgba(0, 240, 255, 0.55); }
+  .mp-sep { color: #f7931a; opacity: 0.7; }
+
+  @keyframes btcMempoolScroll {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+  }
+
+  /* 2. MARCO PUBLICIDAD AADS (2465491) */
+  .hud-aads-frame {
+    width: 100%;
+    max-width: 760px;
+    background: rgba(6, 14, 26, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    border-radius: 12px;
+    padding: 10px 14px 12px 14px;
+    box-shadow: 0 0 22px rgba(0, 240, 255, 0.14);
+    box-sizing: border-box;
+    text-align: center;
+  }
+  .hud-aads-label {
+    font-family: 'Orbitron', 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #38bdf8;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  /* 3. CIRCULOS FUTURISTAS REDES SOCIALES */
+  .hud-socials-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    max-width: 760px;
+    margin: 4px auto 0 auto;
+  }
+  .hud-social-orb {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #0f2942, #040914);
+    border: 1.5px solid #00f0ff;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.35), inset 0 0 10px rgba(0, 240, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #e0f7fa;
+    font-size: 19px;
+    text-decoration: none;
+    transition: all 0.28s ease;
+  }
+  .hud-social-orb:hover {
+    transform: translateY(-4px) scale(1.08);
+    border-color: #fbbf24;
+    color: #fbbf24;
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.65), inset 0 0 12px rgba(251, 191, 36, 0.3);
+  }
+
+  /* 4. ANDROIDE IA FLOTANTE CON ANILLO ORBITAL LUMINOSO Y CAPSULA IA WEB3 */
+  #web3-androide-launcher {
+    position: fixed;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 99990;
+    display: flex;
     flex-direction: column;
     align-items: center;
     cursor: pointer;
     user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform 0.3s ease;
+    transition: transform 0.25s ease;
   }
-
-  .ai-robot-launcher:hover,
-  .ai-robot-launcher:active {
-    transform: translateY(-4px) scale(1.04);
+  #web3-androide-launcher:hover {
+    transform: translateY(-50%) scale(1.06);
   }
-
-  .robot-orb {
-    width: 66px;
-    height: 66px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(0, 243, 255, 0.25) 0%, #040911 75%);
-    border: 2px solid #00f3ff;
-    box-shadow: 0 0 20px rgba(0, 243, 255, 0.65), inset 0 0 12px rgba(0, 243, 255, 0.4);
+  .androide-orb-wrap {
+    position: relative;
+    width: 74px;
+    height: 74px;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
   }
-
-  .robot-orb::before {
-    content: '';
+  .androide-orbit-ring {
     position: absolute;
-    inset: -6px;
+    inset: 0;
     border-radius: 50%;
-    border: 1.5px dashed rgba(0, 243, 255, 0.6);
-    animation: spinOrb 12s linear infinite;
-    pointer-events: none;
+    border: 2px solid rgba(0, 240, 255, 0.3);
+    border-top: 2.5px solid #00f0ff;
+    border-right: 2px solid #38bdf8;
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.55);
+    animation: androideOrbitSpin 3.4s linear infinite;
   }
-
-  @keyframes spinOrb {
+  .androide-orbit-ring::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 10px #ffffff, 0 0 18px #00f0ff;
+    transform: translateX(-50%);
+  }
+  @keyframes androideOrbitSpin {
+    0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
   }
-
-  .robot-badge {
-    margin-top: -8px;
-    background: #040911;
-    border: 1px solid #00f3ff;
-    color: #00f3ff;
+  .androide-core-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #112a46 0%, #030812 85%);
+    border: 1.5px solid #00f0ff;
+    box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .androide-pill-label {
+    margin-top: -6px;
+    background: linear-gradient(180deg, #06182c 0%, #020813 100%);
+    border: 1.5px solid #00f0ff;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.65);
+    border-radius: 999px;
+    padding: 2px 10px;
     font-family: 'Orbitron', sans-serif;
-    font-size: 0.65rem;
+    font-size: 9.5px;
     font-weight: 800;
-    letter-spacing: 1.5px;
-    padding: 3px 10px;
-    border-radius: 4px;
-    box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+    letter-spacing: 0.08em;
+    color: #e0f7fa;
+    text-shadow: 0 0 6px #00f0ff;
     z-index: 2;
   }
 
-  .ai-hud-window {
-    position: fixed !important;
-    bottom: 175px !important;
-    right: 20px !important;
-    width: 375px;
-    max-width: calc(100vw - 32px);
-    background: rgba(5, 13, 24, 0.97);
-    border: 1.5px solid #00f3ff;
-    box-shadow: 0 0 28px rgba(0, 243, 255, 0.35), inset 0 0 20px rgba(0, 243, 255, 0.1);
-    border-radius: 10px;
-    z-index: 2147483647 !important;
-    pointer-events: auto !important;
+  /* 5. MINI-TABLET CYBERPUNK HUD CENTRADA */
+  #web3-hud-tablet {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.92);
+    width: 92%;
+    max-width: 410px;
+    background: linear-gradient(180deg, rgba(6, 18, 34, 0.97) 0%, rgba(2, 7, 16, 0.98) 100%);
+    border: 2px solid #00f0ff;
+    border-radius: 16px;
+    box-shadow: 0 0 32px rgba(0, 240, 255, 0.4), inset 0 0 18px rgba(0, 240, 255, 0.16);
+    z-index: 99999;
     display: none;
     flex-direction: column;
-    overflow: hidden;
-    font-family: 'Share Tech Mono', monospace;
-    backdrop-filter: blur(8px);
+    overflow: visible;
+    font-family: 'Courier New', Courier, monospace;
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.22s ease;
   }
-
-  .ai-hud-window.active {
-    display: flex !important;
-    animation: hudFadeIn 0.25s ease-out;
+  #web3-hud-tablet.active {
+    display: flex;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
   }
-
-  @keyframes hudFadeIn {
-    from { opacity: 0; transform: translateY(15px) scale(0.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  .ai-hud-header {
-    padding: 14px 16px;
-    background: linear-gradient(90deg, rgba(0, 243, 255, 0.15) 0%, rgba(4, 9, 17, 0.9) 100%);
-    border-bottom: 1px solid rgba(0, 243, 255, 0.4);
+  .hud-tablet-notch-top,
+  .hud-tablet-notch-bottom {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    height: 8px;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    pointer-events: none;
   }
-
-  .ai-hud-title {
+  .hud-tablet-notch-top { top: -6px; }
+  .hud-tablet-notch-bottom { bottom: -6px; }
+  .hud-slash-bar {
+    font-family: monospace;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #00f0ff;
+    background: #020813;
+    padding: 0 8px;
+    border: 1px solid rgba(0, 240, 255, 0.55);
+    border-radius: 4px;
+    line-height: 12px;
+  }
+  .hud-tablet-header {
+    padding: 14px 16px 10px 16px;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .hud-tablet-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hud-tablet-title {
     font-family: 'Orbitron', sans-serif;
-    font-size: 0.92rem;
+    font-size: 14px;
     font-weight: 800;
-    color: #00f3ff;
-    letter-spacing: 1.5px;
-    text-shadow: 0 0 8px rgba(0, 243, 255, 0.6);
-    margin: 0 0 4px 0;
+    color: #38bdf8;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
   }
-
-  .ai-hud-status {
+  .hud-tablet-status {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.72rem;
-    color: #00ff88;
+    font-size: 11px;
+    color: #22c55e;
+    font-weight: bold;
   }
-
-  .status-dot {
-    width: 7px;
-    height: 7px;
-    background: #00ff88;
-    border-radius: 50%;
-    box-shadow: 0 0 6px #00ff88;
-  }
-
-  .version-tag {
-    border: 1px solid #ffaa00;
-    color: #ffaa00;
+  .hud-v-badge {
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid #f59e0b;
+    color: #fbbf24;
+    font-size: 10px;
     padding: 1px 6px;
-    border-radius: 3px;
-    font-size: 0.68rem;
+    border-radius: 4px;
   }
-
-  .ai-hud-close {
-    background: none;
-    border: none;
-    color: #8ba3b8;
-    font-size: 1.5rem;
+  .hud-tablet-close {
+    background: transparent;
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    color: #94a3b8;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
     cursor: pointer;
-    line-height: 1;
-    padding: 0 6px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  .ai-hud-close:hover { color: #00f3ff; }
-
-  .ai-hud-messages {
+  .hud-tablet-close:hover {
+    color: #ffffff;
+    border-color: #00f0ff;
+  }
+  .hud-chat-body {
     padding: 14px;
-    height: 250px;
+    max-height: 270px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    scrollbar-width: thin;
-    scrollbar-color: #00f3ff #040911;
   }
-
-  .msg-user {
+  .hud-msg-user {
     align-self: flex-end;
-    background: rgba(0, 119, 182, 0.28);
-    border: 1px solid rgba(0, 243, 255, 0.5);
-    color: #e0f7ff;
-    padding: 10px 12px;
-    border-radius: 8px 8px 0 8px;
+    background: #0b2948;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #e0f2fe;
+    padding: 9px 12px;
+    border-radius: 10px 10px 2px 10px;
+    font-size: 12.5px;
     max-width: 82%;
-    font-size: 0.85rem;
     line-height: 1.4;
   }
-
-  .msg-time {
-    display: block;
-    font-size: 0.65rem;
-    color: #7da2b8;
-    text-align: right;
-    margin-top: 4px;
-  }
-
-  .msg-bot-row {
+  .hud-msg-bot-row {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    max-width: 94%;
+    gap: 9px;
+    max-width: 92%;
   }
-
-  .mini-bot-avatar {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
+  .hud-msg-bot-avatar {
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    border: 1px solid #00f3ff;
-    background: #040911;
+    border: 1px solid #00f0ff;
+    background: #041020;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 8px rgba(0, 243, 255, 0.4);
+    flex-shrink: 0;
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
   }
-
-  .msg-bot-bubble {
-    background: rgba(6, 18, 32, 0.9);
-    border: 1px solid rgba(0, 243, 255, 0.35);
+  .hud-msg-bot-bubble {
+    background: rgba(4, 15, 30, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    padding: 10px 12px;
+    border-radius: 2px 10px 10px 10px;
+    font-size: 12.5px;
+    line-height: 1.48;
     color: #ffffff;
-    padding: 11px 13px;
-    border-radius: 0 8px 8px 8px;
-    font-size: 0.86rem;
-    line-height: 1.5;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.85), 0 0 12px rgba(0, 240, 255, 0.45);
     white-space: pre-line;
-    box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.06);
   }
-
-  .typing-cursor::after {
-    content: '_';
-    color: #00f3ff;
-    font-weight: bold;
-    animation: blinkCursor 0.7s infinite;
-  }
-
-  @keyframes blinkCursor {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-  }
-
-  .ai-hud-actions {
+  .hud-action-row {
     padding: 8px 14px;
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
-    border-top: 1px solid rgba(0, 243, 255, 0.2);
-    background: rgba(3, 8, 15, 0.95);
   }
-
-  .action-btn {
-    flex: 1;
-    padding: 7px 8px;
-    border-radius: 5px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.74rem;
-    font-weight: bold;
-    text-decoration: none;
+  .hud-btn-meta {
+    background: #f59e0b;
+    color: #000000 !important;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 8px 6px;
+    border-radius: 7px;
     text-align: center;
-    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 5px;
   }
-
-  .btn-gold {
-    background: rgba(255, 170, 0, 0.14);
-    border: 1px solid #ffaa00;
-    color: #ffaa00;
-  }
-
-  .btn-cyan {
-    background: rgba(0, 243, 255, 0.14);
-    border: 1px solid #00f3ff;
-    color: #00f3ff;
-  }
-
-  .ai-hud-input-area {
-    display: flex;
-    padding: 10px 14px 12px;
-    background: #03070d;
-    border-top: 1px solid rgba(0, 243, 255, 0.3);
-    gap: 8px;
-  }
-
-  .ai-hud-input {
-    flex: 1;
-    background: rgba(0, 243, 255, 0.06);
-    border: 1px solid rgba(0, 243, 255, 0.45);
-    border-radius: 5px;
-    padding: 8px 12px;
-    color: #ffffff;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.85rem;
-    outline: none;
-  }
-
-  .ai-hud-send {
-    background: rgba(0, 243, 255, 0.15);
-    border: 1px solid #00f3ff;
-    color: #00f3ff;
-    border-radius: 5px;
-    padding: 0 13px;
-    cursor: pointer;
+  .hud-btn-wa {
+    background: #00e5ff;
+    color: #000000 !important;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 8px 6px;
+    border-radius: 7px;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 5px;
+  }
+  .hud-input-bar {
+    padding: 10px 14px 14px 14px;
+    display: flex;
+    gap: 8px;
+  }
+  .hud-input-field {
+    flex: 1;
+    background: #030b17;
+    border: 1px solid rgba(0, 240, 255, 0.45);
+    border-radius: 8px;
+    padding: 8px 11px;
+    color: #ffffff;
+    font-family: 'Courier New', monospace;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .hud-send-btn {
+    background: rgba(0, 240, 255, 0.16);
+    border: 1px solid #00f0ff;
+    color: #00f0ff;
+    border-radius: 8px;
+    padding: 0 13px;
+    cursor: pointer;
+    font-size: 14px;
   }
 </style>
 
-<div class="ai-robot-launcher" id="aiRobotLauncher" role="button" tabindex="0" onclick="window.toggleAiHudWindow(event)">
-  <div class="robot-orb">
-    <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
-      <line x1="32" y1="6" x2="32" y2="14" stroke="#00f3ff" stroke-width="2.5" stroke-linecap="round"/>
-      <circle cx="32" cy="5" r="3" fill="#ffaa00"/>
-      <rect x="14" y="14" width="36" height="30" rx="9" fill="#071526" stroke="#00f3ff" stroke-width="2.5"/>
-      <rect x="19" y="21" width="26" height="14" rx="4" fill="#020810" stroke="#00f3ff" stroke-width="1.5"/>
-      <circle cx="26" cy="28" r="3.2" fill="#00f3ff"/>
-      <circle cx="38" cy="28" r="3.2" fill="#00f3ff"/>
-      <path d="M27 39H37" stroke="#ffaa00" stroke-width="2" stroke-linecap="round"/>
-      <rect x="8" y="23" width="4" height="12" rx="2" fill="#00f3ff"/>
-      <rect x="52" y="23" width="4" height="12" rx="2" fill="#00f3ff"/>
-      <path d="M22 48C22 45.7909 23.7909 44 26 44H38C40.2091 44 42 45.7909 42 48V52H22V48Z" fill="#071526" stroke="#00f3ff" stroke-width="2"/>
-    </svg>
+<footer id="web3-footer-master">
+  <!-- 1. TIRA BITCOIN MEMPOOL EN VIVO (DESPLAZAMIENTO CONTINUO) -->
+  <div class="hud-mempool-wrap">
+    <div class="hud-mempool-badge">₿ MEMPOOL LIVE</div>
+    <div class="hud-mempool-viewport">
+      <div class="hud-mempool-track" id="btc-mempool-track">
+        <div class="hud-mempool-segment" id="btc-seg-1">
+          <span><span class="mp-tag">BLOQUE:</span> <span class="mp-val" id="mp-height">#889,412</span></span>
+          <span class="mp-sep">///</span>
+          <span><span class="mp-tag">TARIFA RÁPIDA:</span> <span class="mp-cyan" id="mp-fee">14 sat/vB</span></span>
+          <span class="mp-sep">///</span>
+          <span><span class="mp-tag">MEMPOOL:</span> <span class="mp-val" id="mp-count">28,450 TXs</span></span>
+          <span class="mp-sep">///</span>
+          <span><span class="mp-tag">ÚLTIMA TX:</span> <span class="mp-cyan" id="mp-tx">4f8a91c2...e70b</span></span>
+        </div>
+        <div class="hud-mempool-segment" id="btc-seg-2" aria-hidden="true">
+          <span><span class="mp-tag">BLOQUE:</span> <span class="mp-val">#889,412</span></span>
+          <span class="mp-sep">///</span>
+          <span><span class="mp-tag">TARIFA RÁPIDA:</span> <span class="mp-cyan">14 sat/vB</span></span>
+          <span class="mp-sep">///</span>
+          <span><span class="mp-tag">MEMPOOL:</span> <span class="mp-val">28,450 TXs</span></span>
+          <span class="mp-sep">///</span>
+          <span><span class="mp-tag">ÚLTIMA TX:</span> <span class="mp-cyan">4f8a91c2...e70b</span></span>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="robot-badge">IA WEB3</div>
+
+  <!-- 2. ANUNCIO AADS (2465491) -->
+  <div class="hud-aads-frame">
+    <div class="hud-aads-label">[ WEB3 SPONSORED NODE • AADS ]</div>
+    <!-- BEGIN AADS AD UNIT 2465491 -->
+    <div id="frame" style="width: 100%; margin: auto; position: relative; z-index: 10;">
+      <iframe data-aa="2465491" src="https://acceptable.a-ads.com/2465491/?size=Adaptive" style="border:0; padding:0; width:100%; height:90px; min-height:90px; overflow:hidden; display:block; margin:auto;"></iframe>
+    </div>
+    <!-- END AADS AD UNIT 2465491 -->
+  </div>
+
+  <!-- 3. CÍRCULOS FUTURISTAS REDES SOCIALES -->
+  <div class="hud-socials-grid">
+    <a href="https://wa.me/573234907731" target="_blank" rel="noopener" class="hud-social-orb" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+    <a href="https://t.me/guillermoacost" target="_blank" rel="noopener" class="hud-social-orb" title="Telegram"><i class="fab fa-telegram-plane"></i></a>
+    <a href="https://x.com/guillermoacost" target="_blank" rel="noopener" class="hud-social-orb" title="X / Twitter"><i class="fab fa-twitter"></i></a>
+    <a href="https://www.instagram.com/guillermoacost" target="_blank" rel="noopener" class="hud-social-orb" title="Instagram"><i class="fab fa-instagram"></i></a>
+    <a href="https://www.linkedin.com/in/guillermoacost" target="_blank" rel="noopener" class="hud-social-orb" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+    <a href="https://github.com/guillermoacost" target="_blank" rel="noopener" class="hud-social-orb" title="GitHub"><i class="fab fa-github"></i></a>
+    <a href="https://app.ens.domains/guillermoacost.eth" target="_blank" rel="noopener" class="hud-social-orb" title="ENS Domain"><i class="fab fa-ethereum"></i></a>
+    <a href="mailto:asesoriasblockchain@gmail.com" class="hud-social-orb" title="Correo"><i class="fas fa-envelope"></i></a>
+  </div>
+</footer>
+
+<!-- 4. BOTÓN FLOTANTE ANDROIDE IA CON ANILLO ORBITAL LUMINOSO -->
+<div id="web3-androide-launcher" title="Abrir Consultor IA Web3">
+  <div class="androide-orb-wrap">
+    <div class="androide-orbit-ring"></div>
+    <div class="androide-core-circle">
+      <svg viewBox="0 0 64 64" width="46" height="46" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="metalHead" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f1f5f9"/>
+            <stop offset="50%" stop-color="#94a3b8"/>
+            <stop offset="100%" stop-color="#334155"/>
+          </linearGradient>
+        </defs>
+        <line x1="32" y1="5" x2="32" y2="13" stroke="#00f0ff" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="32" cy="4" r="3" fill="#00f0ff"/>
+        <rect x="6" y="25" width="6" height="16" rx="3" fill="#38bdf8"/>
+        <rect x="52" y="25" width="6" height="16" rx="3" fill="#38bdf8"/>
+        <rect x="12" y="13" width="40" height="38" rx="15" fill="url(#metalHead)" stroke="#e2e8f0" stroke-width="1.2"/>
+        <path d="M24 13 L26 19 L38 19 L40 13" fill="none" stroke="#475569" stroke-width="1.3"/>
+        <rect x="16" y="21" width="32" height="22" rx="9" fill="#020813" stroke="#00f0ff" stroke-width="1.5"/>
+        <circle cx="25" cy="30" r="3.4" fill="#00f0ff"/>
+        <circle cx="39" cy="30" r="3.4" fill="#00f0ff"/>
+        <path d="M26 37 Q32 41 38 37" fill="none" stroke="#00f0ff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="androide-pill-label">IA WEB3</div>
 </div>
 
-<div class="ai-hud-window" id="aiHudWindow">
-  <div class="ai-hud-header">
-    <div>
-      <h4 class="ai-hud-title">CONSULTOR IA WEB3</h4>
-      <div class="ai-hud-status">
-        <span class="status-dot"></span> ONLINE <span class="version-tag">v1.4</span>
+<!-- 5. MINI-TABLET CYBERPUNK HUD -->
+<div id="web3-hud-tablet">
+  <div class="hud-tablet-notch-top">
+    <span class="hud-slash-bar">///////</span>
+    <span class="hud-slash-bar">///////</span>
+  </div>
+  <div class="hud-tablet-header">
+    <div class="hud-tablet-title-group">
+      <div class="hud-tablet-title">CONSULTOR IA WEB3</div>
+      <div class="hud-tablet-status">
+        <span>● ONLINE</span>
+        <span class="hud-v-badge">v1.4</span>
       </div>
     </div>
-    <button type="button" class="ai-hud-close" id="aiHudClose" onclick="window.closeAiHudWindow(event)">&times;</button>
+    <button class="hud-tablet-close" id="hud-tablet-close" aria-label="Cerrar">✕</button>
   </div>
-
-  <div class="ai-hud-messages" id="aiHudMessages">
-    <div class="msg-bot-row">
-      <div class="mini-bot-avatar">
-        <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
-          <rect x="14" y="14" width="36" height="30" rx="9" fill="#071526" stroke="#00f3ff" stroke-width="3"/>
-          <circle cx="26" cy="28" r="4" fill="#00f3ff"/>
-          <circle cx="38" cy="28" r="4" fill="#00f3ff"/>
-        </svg>
-      </div>
-      <div class="msg-bot-bubble typing-cursor" id="welcomeMsg"></div>
+  <div class="hud-chat-body" id="hud-chat-body">
+    <div class="hud-msg-bot-row">
+      <div class="hud-msg-bot-avatar">🤖</div>
+      <div class="hud-msg-bot-bubble" id="hud-welcome-msg">Hola, soy el asistente Web3 de Guillermo Acosta. Pregúntame sobre DAOs, Smart Contracts, Tokenomics o identidad ENS. _</div>
     </div>
   </div>
-
-  <div class="ai-hud-actions">
-    <a href="https://wa.me/573234907731?text=Hola%20Guillermo,%20quiero%20agendar%20una%20consultor%C3%ADa%20en%20Metaverso%20/%20Web3" target="_blank" rel="noopener" class="action-btn btn-gold">
-      &#x2B22; Agendar en Metaverso
-    </a>
-    <a href="https://wa.me/573234907731?text=Hola%20Guillermo,%20vengo%20desde%20tu%20Consultor%20IA%20Web3" target="_blank" rel="noopener" class="action-btn btn-cyan">
-      &#x1F4AC; Hablar por WhatsApp
-    </a>
+  <div class="hud-action-row">
+    <a href="#oncyber-space" class="hud-btn-meta" id="hud-go-meta">◈ Agendar en Metaverso</a>
+    <a href="https://wa.me/573234907731?text=Hola%20Guillermo,%20quisiera%20una%20asesor%C3%ADa%20Web3" target="_blank" rel="noopener" class="hud-btn-wa">💬 Hablar por WhatsApp</a>
   </div>
-
-  <form class="ai-hud-input-area" id="aiHudForm">
-    <input type="text" class="ai-hud-input" id="aiHudInput" placeholder="Escribe tu consulta Web3..." autocomplete="off" required />
-    <button type="submit" class="ai-hud-send" aria-label="Enviar">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-      </svg>
-    </button>
-  </form>
+  <div class="hud-input-bar">
+    <input type="text" id="hud-chat-input" class="hud-input-field" placeholder="Escribe tu consulta Web3..."/>
+    <button id="hud-chat-send" class="hud-send-btn">➤</button>
+  </div>
+  <div class="hud-tablet-notch-bottom">
+    <span class="hud-slash-bar">///////</span>
+    <span class="hud-slash-bar">///////</span>
+  </div>
 </div>
 
 <script>
-  (function() {
-    const WORKER_API_URL = "";
-    const chatWindow = document.getElementById('aiHudWindow');
-    const messagesBox = document.getElementById('aiHudMessages');
-    const form = document.getElementById('aiHudForm');
-    const input = document.getElementById('aiHudInput');
-    const welcomeEl = document.getElementById('welcomeMsg');
-    let welcomeTyped = false;
+(function() {
+  // 1. BLINDAJE DE POSICIÓN DE PAZLY Y PIE DE PÁGINA
+  var pazlySet = document.getElementById("pazly-template-set");
+  if (pazlySet) {
+    pazlySet.style.setProperty("position", "relative", "important");
+  }
+  var footerMaster = document.getElementById("web3-footer-master");
+  if (footerMaster && document.body) {
+    document.body.appendChild(footerMaster);
+  }
 
-    function typeWriterEffect(element, text, speed) {
-      element.textContent = '';
-      element.classList.add('typing-cursor');
-      let i = 0;
-      function type() {
-        if (i < text.length) {
-          element.textContent += text.charAt(i);
-          i++;
-          messagesBox.scrollTop = messagesBox.scrollHeight;
-          setTimeout(type, speed || 20);
-        }
-      }
-      type();
-    }
+  // 2. ACTUALIZACIÓN EN VIVO DE MEMPOOL.SPACE CON RESPALDO AUTOMÁTICO
+  function syncMempoolData() {
+    Promise.all([
+      fetch("https://mempool.space/api/blocks/tip/height").then(function(r) { return r.text(); }),
+      fetch("https://mempool.space/api/v1/fees/recommended").then(function(r) { return r.json(); }),
+      fetch("https://mempool.space/api/mempool").then(function(r) { return r.json(); }),
+      fetch("https://mempool.space/api/mempool/recent").then(function(r) { return r.json(); })
+    ]).then(function(res) {
+      var height = Number(res[0]).toLocaleString("en-US");
+      var fastFee = res[1] && res[1].fastestFee ? res[1].fastestFee + " sat/vB" : "14 sat/vB";
+      var txCount = res[2] && res[2].count ? Number(res[2].count).toLocaleString("en-US") + " TXs" : "28,450 TXs";
+      var lastTx = (res[3] && res[3][0] && res[3][0].txid) ? (res[3][0].txid.slice(0, 8) + "..." + res[3][0].txid.slice(-4)) : "4f8a91c2...e70b";
 
-    window.toggleAiHudWindow = function(e) {
-      if (e) e.stopPropagation();
-      if (chatWindow.classList.contains('active')) {
-        chatWindow.classList.remove('active');
-        chatWindow.style.display = 'none';
-      } else {
-        chatWindow.classList.add('active');
-        chatWindow.style.display = 'flex';
-        input.focus();
-        if (!welcomeTyped) {
-          welcomeTyped = true;
-          typeWriterEffect(
-            welcomeEl,
-            "Sistema inicializado. Soy el Consultor IA de Guillermo Acosta.
+      var html = '<span><span class="mp-tag">BLOQUE:</span> <span class="mp-val">#' + height + '</span></span>' +
+                 '<span class="mp-sep">///</span>' +
+                 '<span><span class="mp-tag">TARIFA RÁPIDA:</span> <span class="mp-cyan">' + fastFee + '</span></span>' +
+                 '<span class="mp-sep">///</span>' +
+                 '<span><span class="mp-tag">MEMPOOL:</span> <span class="mp-val">' + txCount + '</span></span>' +
+                 '<span class="mp-sep">///</span>' +
+                 '<span><span class="mp-tag">ÚLTIMA TX:</span> <span class="mp-cyan">' + lastTx + '</span></span>';
 
-¿Deseas estructurar una DAO para tu empresa, lanzar Smart Contracts o crear tu web descentralizada en IPFS?",
-            20
-          );
-        }
-      }
-    };
+      var s1 = document.getElementById("btc-seg-1");
+      var s2 = document.getElementById("btc-seg-2");
+      if (s1) s1.innerHTML = html;
+      if (s2) s2.innerHTML = html;
+    }).catch(function() {});
+  }
+  syncMempoolData();
+  setInterval(syncMempoolData, 30000);
 
-    window.closeAiHudWindow = function(e) {
-      if (e) e.stopPropagation();
-      chatWindow.classList.remove('active');
-      chatWindow.style.display = 'none';
-    };
+  // 3. LÓGICA MINI-TABLET CONSULTOR IA WEB3 CON MÁQUINA DE ESCRIBIR BLANCO NEÓN
+  var launcher = document.getElementById("web3-androide-launcher");
+  var tablet = document.getElementById("web3-hud-tablet");
+  var closeBtn = document.getElementById("hud-tablet-close");
+  var goMeta = document.getElementById("hud-go-meta");
+  var input = document.getElementById("hud-chat-input");
+  var sendBtn = document.getElementById("hud-chat-send");
+  var chatBody = document.getElementById("hud-chat-body");
 
-    function getLocalWeb3Response(query) {
-      const q = query.toLowerCase();
-      if (q.includes('dao') || q.includes('empresa')) {
-        return "Para implementar una DAO en tu empresa definimos:
-
-1. Gobernanza & Tokenomics
-2. Smart Contracts auditados
-3. Tesorería multisig (Gnosis Safe).
-
-¿Quieres ver un caso de éxito o estructurar tus reglas?";
-      }
-      if (q.includes('web') || q.includes('ipfs') || q.includes('ens') || q.includes('descentralizada')) {
-        return "Desplegamos sitios 100% soberanos alojados en IPFS con dominio .ETH (ENS), sin servidores centrales ni censura.
-
-¿Ya tienes un dominio ENS registrado?";
-      }
-      if (q.includes('precio') || q.includes('costo') || q.includes('cotiz')) {
-        return "Cada arquitectura Web3 se diseña a medida según el alcance (DAO, Smart Contracts o DApp).
-
-Haz clic en 'Hablar por WhatsApp' abajo para evaluar tu proyecto directamente con Guillermo.";
-      }
-      return "Entendido. Podemos diseñar esa solución sobre red Ethereum o L2 con contratos inteligentes verificables.
-
-¿Prefieres agendar una sesión o escribirnos directo por WhatsApp?";
-    }
-
-    form.addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const userText = input.value.trim();
-      if (!userText) return;
-
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const userDiv = document.createElement('div');
-      userDiv.className = 'msg-user';
-      userDiv.innerHTML = userText + '<span class="msg-time">' + now + '</span>';
-      messagesBox.appendChild(userDiv);
-      input.value = '';
-      messagesBox.scrollTop = messagesBox.scrollHeight;
-
-      const botRow = document.createElement('div');
-      botRow.className = 'msg-bot-row';
-      botRow.innerHTML = '<div class="mini-bot-avatar"><svg width="20" height="20" viewBox="0 0 64 64" fill="none"><rect x="14" y="14" width="36" height="30" rx="9" fill="#071526" stroke="#00f3ff" stroke-width="3"/><circle cx="26" cy="28" r="4" fill="#00f3ff"/><circle cx="38" cy="28" r="4" fill="#00f3ff"/></svg></div><div class="msg-bot-bubble typing-cursor">Procesando consulta en nodo...</div>';
-      messagesBox.appendChild(botRow);
-      const botBubble = botRow.querySelector('.msg-bot-bubble');
-      messagesBox.scrollTop = messagesBox.scrollHeight;
-
-      let replyText = "";
-      if (WORKER_API_URL) {
-        try {
-          const res = await fetch(WORKER_API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: userText })
-          });
-          const data = await res.json();
-          replyText = data.reply || getLocalWeb3Response(userText);
-        } catch (err) {
-          replyText = getLocalWeb3Response(userText);
-        }
-      } else {
-        await new Promise(r => setTimeout(r, 450));
-        replyText = getLocalWeb3Response(userText);
-      }
-
-      typeWriterEffect(botBubble, replyText, 18);
+  if (launcher && tablet) {
+    launcher.addEventListener("click", function() {
+      tablet.classList.toggle("active");
     });
-  })();
+  }
+  if (closeBtn && tablet) {
+    closeBtn.addEventListener("click", function() {
+      tablet.classList.remove("active");
+    });
+  }
+  if (goMeta && tablet) {
+    goMeta.addEventListener("click", function() {
+      tablet.classList.remove("active");
+    });
+  }
+
+  function getBotReply(q) {
+    var t = q.toLowerCase();
+    if (t.indexOf("dao") !== -1 || t.indexOf("gobernanza") !== -1) {
+      return "Para implementar una DAO en tu empresa definimos:\n1. Gobernanza & Tokenomics\n2. Smart Contracts auditados\n3. Tesorería multisig (Gnosis Safe).\n\n¿Quieres agendar una sesión o escribirnos por WhatsApp? _";
+    }
+    if (t.indexOf("ens") !== -1 || t.indexOf("dominio") !== -1 || t.indexOf("web3") !== -1) {
+      return "Configuramos tu identidad descentralizada .eth en ENS conectada a IPFS/Pinata para alojar tu web sin intermediarios. _";
+    }
+    if (t.indexOf("precio") !== -1 || t.indexOf("costo") !== -1 || t.indexOf("asesor") !== -1) {
+      return "Nuestras asesorías Web3 se adaptan al alcance de tu proyecto empresarial. Haz clic en 'Hablar por WhatsApp' para atenderte directamente. _";
+    }
+    return "Podemos ayudarte con arquitectura Blockchain, DAOs empresariales, Smart Contracts y dominios ENS. ¿Sobre qué tema deseas profundizar? _";
+  }
+
+  function typeWriterEffect(el, text) {
+    var idx = 0;
+    el.textContent = "";
+    var timer = setInterval(function() {
+      el.textContent += text.charAt(idx);
+      idx++;
+      chatBody.scrollTop = chatBody.scrollHeight;
+      if (idx >= text.length) clearInterval(timer);
+    }, 18);
+  }
+
+  function handleSend() {
+    var val = (input.value || "").trim();
+    if (!val) return;
+    var uDiv = document.createElement("div");
+    uDiv.className = "hud-msg-user";
+    uDiv.textContent = val;
+    chatBody.appendChild(uDiv);
+    input.value = "";
+    chatBody.scrollTop = chatBody.scrollHeight;
+
+    var row = document.createElement("div");
+    row.className = "hud-msg-bot-row";
+    var av = document.createElement("div");
+    av.className = "hud-msg-bot-avatar";
+    av.textContent = "🤖";
+    var bub = document.createElement("div");
+    bub.className = "hud-msg-bot-bubble";
+    row.appendChild(av);
+    row.appendChild(bub);
+    chatBody.appendChild(row);
+
+    typeWriterEffect(bub, getBotReply(val));
+  }
+
+  if (sendBtn) sendBtn.addEventListener("click", handleSend);
+  if (input) {
+    input.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") handleSend();
+    });
+  }
+})();
 </script>
 
 </body>
