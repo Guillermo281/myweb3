@@ -820,11 +820,12 @@ CEO: (₿) guillermoacosta.eth (Ξ)
       TOTAL FIRMAS: <strong id="gb-total-count">0</strong> // RED: ETHEREUM / EVM // VERIFICACIÓN CRIPTOGRÁFICA
     </div>
 
-    <script>
+        <script>
       (function() {
         const OWNER_WALLET = "0xC84933485ED547D7AD636d25399A6D26Dd4116F2".toLowerCase();
         const OWNER_ENS = "guillermoacost.eth";
-        const WORKER_API_URL = "https://contadorguillermo.asesoriasblockchain.workers.dev/firmas";
+        const WORKER_API_URL = ["https://", "contadorguillermo.asesoriasblockchain.workers.dev", "/firmas"].join("");
+        const METAMASK_DEEPLINK = ["https://", "metamask.app.link", "/dapp/"].join("");
 
         let detectedProviders = [];
         let signaturesData = [
@@ -838,7 +839,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
           }
         ];
 
-        // Descubrimiento EIP-6963 (estándar moderno de MetaMask en Chrome/PC)
         window.addEventListener("eip6963:announceProvider", function(event) {
           if (event && event.detail && event.detail.provider) {
             detectedProviders.push(event.detail);
@@ -854,7 +854,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         }
 
         function getBestProvider() {
-          // 1. Buscar MetaMask vía EIP-6963
           if (detectedProviders.length > 0) {
             const mm6963 = detectedProviders.find(function(d) {
               return d.info && (d.info.rdns === "io.metamask" || (d.info.name && d.info.name.toLowerCase().includes("metamask")));
@@ -862,7 +861,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
             if (mm6963) return mm6963.provider;
             return detectedProviders[0].provider;
           }
-          // 2. Buscar vía window.ethereum clásico
           if (typeof window.ethereum !== "undefined") {
             if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
               const mm = window.ethereum.providers.find(function(p) { return p.isMetaMask; });
@@ -879,7 +877,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
           const prov = getBestProvider();
           const cleanHost = window.location.host + window.location.pathname;
           if (mobileLinkEl && cleanHost) {
-            mobileLinkEl.href = "https://metamask.app.link/dapp/" + cleanHost;
+            mobileLinkEl.href = METAMASK_DEEPLINK + cleanHost;
           }
           if (prov) {
             if (statusEl) statusEl.textContent = "WALLET: DETECTED ✅";
@@ -892,6 +890,14 @@ CEO: (₿) guillermoacosta.eth (Ξ)
           }
         }
 
+        function stringToHex(str) {
+          const bytes = new TextEncoder().encode(str);
+          let hex = "0x";
+          for (let i = 0; i < bytes.length; i++) {
+            hex += bytes[i].toString(16).padStart(2, "0");
+          }
+          return hex;
+        }
         function generateBlockie(address) {
           const canvas = document.createElement('canvas');
           canvas.width = 8;
@@ -940,7 +946,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
 
           sorted.forEach(function(item) {
             const isPin = item.pinned || (item.address && item.address.toLowerCase() === OWNER_WALLET);
-
             const card = document.createElement('div');
             card.className = isPin ? 'gb-card pinned' : 'gb-card';
 
@@ -986,7 +991,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
             body.appendChild(top);
             body.appendChild(msg);
             body.appendChild(hashDiv);
-
             card.appendChild(img);
             card.appendChild(body);
             listEl.appendChild(card);
@@ -996,12 +1000,10 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         async function loadFromWorker() {
           if (WORKER_API_URL) {
             try {
-              const res = await fetch(WORKER_API_URL);
+              const res = await fetch(WORKER_API_URL + "?t=" + Date.now());
               if (res.ok) {
                 const data = await res.json();
-                if (Array.isArray(data) && data.length > 0) {
-                  signaturesData = data;
-                }
+                if (Array.isArray(data) && data.length > 0) signaturesData = data;
               }
             } catch (e) {}
           }
@@ -1023,60 +1025,39 @@ CEO: (₿) guillermoacosta.eth (Ξ)
           const statusEl = document.getElementById('gb-wallet-indicator');
           const message = inputEl.value.trim();
 
-          if (!message) {
-            alert("Escribe un mensaje antes de firmar.");
-            return;
-          }
+          if (!message) { alert("Escribe un mensaje antes de firmar."); return; }
 
           const provider = getBestProvider();
-
-          // Si no hay provider y es móvil/tablet (incluyendo modo escritorio en tablet), abrir Deep Link real
           if (!provider && isMobileOrTablet()) {
-            const cleanUrl = window.location.host + window.location.pathname;
-            window.location.assign("https://metamask.app.link/dapp/" + cleanUrl);
+            window.location.assign(METAMASK_DEEPLINK + window.location.host + window.location.pathname);
             return;
           }
-
-          if (!provider) {
-            alert("No se detectó MetaMask en este navegador. Si estás en modo incógnito, habilita la extensión de MetaMask o usa una ventana normal.");
-            return;
-          }
+          if (!provider) { alert("No se detectó MetaMask. En móvil, ábrelo desde el navegador de tu Wallet."); return; }
 
           try {
             btnEl.disabled = true;
             btnEl.textContent = "⏳ CONECTANDO WALLET...";
 
-            // Primero verificar si ya hay cuentas autorizadas (evita bloqueos en Chrome)
             let accounts = [];
-            try {
-              accounts = await provider.request({ method: 'eth_accounts' });
-            } catch (e) {}
-
+            try { accounts = await provider.request({ method: 'eth_accounts' }); } catch (e) {}
             if (!accounts || accounts.length === 0) {
-              accounts = await withTimeout(
-                provider.request({ method: 'eth_requestAccounts' }),
-                15000,
-                "La ventana de MetaMask no respondió. Haz clic en el icono del zorro 🦊 arriba a la derecha en tu navegador para abrirlo."
-              );
+              accounts = await withTimeout(provider.request({ method: 'eth_requestAccounts' }), 20000, "Abre tu Wallet para aceptar la conexión.");
             }
 
             const userAddress = accounts[0];
             statusEl.textContent = "WALLET: " + shortAddr(userAddress);
 
-            const now = new Date();
-            const dateStr = now.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const dateStr = new Date().toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
             const payload = "Muro de Visitas Web3 - " + OWNER_ENS + "\n\nMensaje: " + message + "\nFecha: " + dateStr + "\nGas: 0 ETH";
 
-            btnEl.textContent = "✍️ CONFIRMA EN METAMASK (0 GAS)...";
+            btnEl.textContent = "✍️ CONFIRMA EN TU WALLET (0 GAS)...";
             const sig = await withTimeout(
-              provider.request({
-                method: 'personal_sign',
-                params: [payload, userAddress]
-              }),
-              30000,
-              "Abre la extensión de MetaMask arriba a la derecha para confirmar la firma."
+              provider.request({ method: 'personal_sign', params: [stringToHex(payload), userAddress] }),
+              45000,
+              "Abre tu Wallet para confirmar la firma sin gas."
             );
 
+            btnEl.textContent = "📡 GUARDANDO EN CLOUDFLARE...";
             const isOwner = userAddress.toLowerCase() === OWNER_WALLET;
             const entry = {
               address: userAddress,
@@ -1088,47 +1069,27 @@ CEO: (₿) guillermoacosta.eth (Ξ)
               pinned: isOwner
             };
 
-            if (WORKER_API_URL) {
-              const postRes = await fetch(WORKER_API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(entry)
-              });
-              if (postRes.ok) {
-                const postData = await postRes.json();
-                if (Array.isArray(postData.signatures)) {
-                  signaturesData = postData.signatures;
-                } else {
-                  if (isOwner) {
-                    signaturesData = signaturesData.filter(function(s) {
-                      return !(s.pinned || (s.address && s.address.toLowerCase() === OWNER_WALLET));
-                    });
-                  }
-                  signaturesData.unshift(entry);
-                }
-              }
-            } else {
-              if (isOwner) {
-                signaturesData = signaturesData.filter(function(s) {
-                  return !(s.pinned || (s.address && s.address.toLowerCase() === OWNER_WALLET));
-                });
-              }
-              signaturesData.unshift(entry);
-            }
+            const postRes = await fetch(WORKER_API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(entry)
+            });
 
-            renderList();
+            if (!postRes.ok) throw new Error("Error del servidor (" + postRes.status + "). Intenta de nuevo.");
+            const postData = await postRes.json();
+            if (!postData.ok) throw new Error(postData.error || "No se pudo guardar la firma.");
+
+            await loadFromWorker();
             inputEl.value = "";
-            btnEl.textContent = "✅ ¡VISITA FIRMADA!";
+            btnEl.textContent = "✅ ¡VISITA FIRMADA Y GUARDADA!";
             setTimeout(function() {
               btnEl.textContent = "🦊 CONECTAR Y FIRMAR VISITA";
               btnEl.disabled = false;
-            }, 2500);
+            }, 3000);
           } catch (err) {
             btnEl.textContent = "🦊 CONECTAR Y FIRMAR VISITA";
             btnEl.disabled = false;
-            if (err && err.code !== 4001 && err.message) {
-              alert(err.message);
-            }
+            if (err && err.code !== 4001 && err.message) alert(err.message);
           }
         };
 
@@ -1136,6 +1097,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         loadFromWorker();
       })();
     </script>
+
   </div>
 </div>
 <!-- FIN MURO DE FIRMAS WEB3 v8 -->
