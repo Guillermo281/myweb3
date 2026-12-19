@@ -796,348 +796,453 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     </style>
 
     <div class="gb-header">
+     <!-- INICIO MURO DE FIRMAS WEB3 v8 -->
+<div id="web3-guestbook-wrapper">
+  <div id="web3-guestbook-container">
+    <style>
+      #web3-guestbook-wrapper {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding: 15px 18px;
+        box-sizing: border-box;
+      }
+      #web3-guestbook-container {
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        width: 100%;
+        max-width: 460px;
+        margin: 0 auto;
+        background: linear-gradient(180deg, #07131e 0%, #040b12 100%);
+        border: 2px solid #00f0ff;
+        border-radius: 16px;
+        box-shadow: 0 0 25px rgba(0, 240, 255, 0.25), inset 0 0 15px rgba(0, 240, 255, 0.1);
+        padding: 18px;
+        color: #e0f7fa;
+        box-sizing: border-box;
+        text-align: left;
+      }
+      #web3-guestbook-container * {
+        box-sizing: border-box;
+      }
+      #web3-guestbook-container .gb-header {
+        text-align: center;
+        border: 1px solid rgba(0, 240, 255, 0.35);
+        background: rgba(0, 240, 255, 0.05);
+        border-radius: 10px;
+        padding: 10px 8px;
+        margin-bottom: 10px;
+      }
+      #web3-guestbook-container .gb-title {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+        color: #00f0ff;
+        text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+      }
+      #web3-guestbook-container .gb-badge-gas {
+        display: inline-block;
+        margin-top: 5px;
+        padding: 3px 11px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #ffd54f;
+        border: 1px solid #ffd54f;
+        border-radius: 20px;
+        background: rgba(255, 213, 79, 0.1);
+        letter-spacing: 0.7px;
+      }
+      #web3-guestbook-container .gb-status-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.66rem;
+        color: #64b5f6;
+        margin-bottom: 10px;
+        padding: 0 2px;
+      }
+      #web3-guestbook-container .gb-status-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        background: #00e676;
+        border-radius: 50%;
+        box-shadow: 0 0 6px #00e676;
+        margin-right: 5px;
+      }
+      #web3-guestbook-container .gb-form-box {
+        border: 1px solid rgba(0, 240, 255, 0.4);
+        border-radius: 12px;
+        padding: 12px;
+        background: rgba(6, 20, 32, 0.8);
+        margin-bottom: 14px;
+      }
+      #web3-guestbook-container .gb-textarea {
+        width: 100%;
+        height: 64px;
+        background: #03090f;
+        border: 1px solid rgba(0, 240, 255, 0.3);
+        border-radius: 8px;
+        color: #ffffff;
+        padding: 9px;
+        font-size: 0.88rem;
+        resize: none;
+        outline: none;
+        font-family: inherit;
+      }
+      #web3-guestbook-container .gb-textarea:focus {
+        border-color: #00f0ff;
+        box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+      }
+      #web3-guestbook-container .gb-btn-sign {
+        width: 100%;
+        margin-top: 9px;
+        padding: 11px;
+        background: linear-gradient(90deg, #ffb300 0%, #ffd54f 50%, #ffb300 100%);
+        border: none;
+        border-radius: 8px;
+        color: #0b1116;
+        font-weight: 800;
+        font-size: 0.88rem;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        box-shadow: 0 0 12px rgba(255, 193, 7, 0.4);
+      }
+      #web3-guestbook-container .gb-btn-sign:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+      #web3-guestbook-container .gb-deeplink-btn {
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+        padding: 9px;
+        background: rgba(0, 240, 255, 0.12);
+        border: 1px solid #00f0ff;
+        border-radius: 8px;
+        color: #00f0ff;
+        font-weight: 700;
+        font-size: 0.78rem;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      #web3-guestbook-container .gb-subtext {
+        text-align: center;
+        font-size: 0.7rem;
+        color: #80deea;
+        margin-top: 6px;
+        opacity: 0.85;
+      }
+      #web3-guestbook-container .gb-list-scroll {
+        height: 455px;
+        max-height: 455px;
+        overflow-y: auto;
+        padding-right: 5px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      #web3-guestbook-container .gb-list-scroll::-webkit-scrollbar {
+        width: 5px;
+      }
+      #web3-guestbook-container .gb-list-scroll::-webkit-scrollbar-track {
+        background: rgba(0, 240, 255, 0.05);
+        border-radius: 4px;
+      }
+      #web3-guestbook-container .gb-list-scroll::-webkit-scrollbar-thumb {
+        background: rgba(0, 240, 255, 0.45);
+        border-radius: 4px;
+      }
+      #web3-guestbook-container .gb-card {
+        background: rgba(10, 26, 40, 0.85);
+        border: 1px solid rgba(0, 240, 255, 0.3);
+        border-radius: 10px;
+        padding: 10px 11px;
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        flex-shrink: 0;
+      }
+      #web3-guestbook-container .gb-card.pinned {
+        border: 1.5px solid #ffd54f;
+        background: linear-gradient(90deg, rgba(255, 213, 79, 0.14) 0%, rgba(10, 26, 40, 0.9) 100%);
+        box-shadow: 0 0 12px rgba(255, 213, 79, 0.15);
+      }
+      #web3-guestbook-container .gb-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 6px;
+        border: 1px solid #00f0ff;
+        flex-shrink: 0;
+        image-rendering: pixelated;
+      }
+      #web3-guestbook-container .gb-card-body {
+        flex: 1;
+        min-width: 0;
+      }
+      #web3-guestbook-container .gb-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 4px;
+      }
+      #web3-guestbook-container .gb-author {
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: #ffffff;
+      }
+      #web3-guestbook-container .gb-pin-tag {
+        font-size: 0.62rem;
+        background: #ffd54f;
+        color: #07131e;
+        font-weight: 800;
+        padding: 1px 5px;
+        border-radius: 4px;
+        margin-left: 5px;
+      }
+      #web3-guestbook-container .gb-verified-badge {
+        font-size: 0.63rem;
+        color: #00e676;
+        border: 1px solid rgba(0, 230, 118, 0.5);
+        background: rgba(0, 230, 118, 0.1);
+        padding: 2px 6px;
+        border-radius: 12px;
+        white-space: nowrap;
+      }
+      #web3-guestbook-container .gb-msg {
+        margin: 3px 0;
+        font-size: 0.83rem;
+        color: #e0f2f1;
+        line-height: 1.35;
+        word-wrap: break-word;
+      }
+      #web3-guestbook-container .gb-hash {
+        font-size: 0.66rem;
+        color: #78909c;
+        font-family: monospace;
+      }
+      #web3-guestbook-container .gb-footer {
+        margin-top: 12px;
+        padding-top: 9px;
+        border-top: 1px solid rgba(0, 240, 255, 0.25);
+        text-align: center;
+        font-size: 0.65rem;
+        color: #80deea;
+      }
+    </style>
+
+    <div class="gb-header">
       <h3 class="gb-title">MURO DE FIRMAS WEB3</h3>
-      <span class="gb-badge-gas">VERIFIED SIGNATURES • 0 GAS</span>
+      <span class="gb-badge-gas">GAS-FREE • FIRMA CRIPTOGRÁFICA</span>
     </div>
 
     <div class="gb-status-bar">
-      <span><span class="gb-status-dot"></span>STATUS: LIVE // CLOUDFLARE WORKER</span>
-      <span id="gb-wallet-indicator">WALLET: CHECKING...</span>
+      <span><span class="gb-status-dot"></span>Red Web3 Activa</span>
+      <span id="gb-counter">Cargando firmas...</span>
     </div>
 
     <div class="gb-form-box">
-      <textarea id="gb-message-input" class="gb-textarea" maxlength="220" placeholder="Mensaje de visita... (ej. ¡Saludos desde Bogotá! 🚀)"></textarea>
-      <button id="gb-sign-btn" class="gb-btn-sign" type="button" onclick="gbSignGuestbook()">🦊 CONECTAR Y FIRMAR VISITA</button>
-      <a id="gb-mobile-link" class="gb-deeplink-btn" href="https://metamask.app.link/dapp/guillermoacost.com" style="display:none;">📲 ABRIR EN LA APP DE METAMASK (MÓVIL / TABLET)</a>
-      <div class="gb-subtext">Firma criptográfica gratuita • Sin costo de gas</div>
+      <textarea id="gb-input-msg" class="gb-textarea" maxlength="240" placeholder="Escribe tu mensaje para dejar tu huella en el libro de visitas..."></textarea>
+      <button id="gb-btn-submit" class="gb-btn-sign" type="button">FIRMAR CON METAMASK</button>
+      <a id="gb-deeplink" class="gb-deeplink-btn" href="https://metamask.app.link/dapp/guillermoacost.com" style="display:none;">ABRIR EN APP METAMASK</a>
+      <div id="gb-feedback" class="gb-subtext">Sin costo de gas • Verificación EIP-191</div>
     </div>
 
-    <div id="gb-signatures-list" class="gb-list-scroll"></div>
+    <div id="gb-list" class="gb-list-scroll"></div>
 
     <div class="gb-footer">
-      TOTAL FIRMAS: <strong id="gb-total-count">0</strong> // RED: ETHEREUM / EVM // VERIFICACIÓN CRIPTOGRÁFICA
+      Inmutable &amp; Verificado • guillermoacost.eth
     </div>
-
-    <script>
-      (function() {
-        const OWNER_WALLET = "0xC84933485ED547D7AD636d25399A6D26Dd4116F2".toLowerCase();
-        const OWNER_ENS = "guillermoacost.eth";
-        const WORKER_API_URL = "https://contadorguillermo.asesoriasblockchain.workers.dev/firmas";
-
-        let detectedProviders = [];
-        let signaturesData = [
-          {
-            address: OWNER_WALLET,
-            ens: OWNER_ENS,
-            message: "¡Bienvenidos a mi espacio Web3! Deja tu firma criptográfica verificada sin pagar gas.",
-            date: "17/12/2026",
-            hash: "0x8f2c...91a4",
-            pinned: true
-          }
-        ];
-
-        // Descubrimiento EIP-6963 (estándar moderno de MetaMask en Chrome/PC)
-        window.addEventListener("eip6963:announceProvider", function(event) {
-          if (event && event.detail && event.detail.provider) {
-            detectedProviders.push(event.detail);
-            updateWalletBadge();
-          }
-        });
-        window.dispatchEvent(new Event("eip6963:requestProvider"));
-
-        function isMobileOrTablet() {
-          const ua = navigator.userAgent || "";
-          return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
-                 (navigator.maxTouchPoints && navigator.maxTouchPoints > 1 && /Macintosh|Linux/i.test(ua));
-        }
-
-        function getBestProvider() {
-          // 1. Buscar MetaMask vía EIP-6963
-          if (detectedProviders.length > 0) {
-            const mm6963 = detectedProviders.find(function(d) {
-              return d.info && (d.info.rdns === "io.metamask" || (d.info.name && d.info.name.toLowerCase().includes("metamask")));
-            });
-            if (mm6963) return mm6963.provider;
-            return detectedProviders[0].provider;
-          }
-          // 2. Buscar vía window.ethereum clásico
-          if (typeof window.ethereum !== "undefined") {
-            if (Array.isArray(window.ethereum.providers) && window.ethereum.providers.length > 0) {
-              const mm = window.ethereum.providers.find(function(p) { return p.isMetaMask; });
-              return mm || window.ethereum.providers[0];
-            }
-            return window.ethereum;
-          }
-          return null;
-        }
-
-        function updateWalletBadge() {
-          const statusEl = document.getElementById("gb-wallet-indicator");
-          const mobileLinkEl = document.getElementById("gb-mobile-link");
-          const prov = getBestProvider();
-          const cleanHost = window.location.host + window.location.pathname;
-          if (mobileLinkEl && cleanHost) {
-            mobileLinkEl.href = "https://metamask.app.link/dapp/" + cleanHost;
-          }
-          if (prov) {
-            if (statusEl) statusEl.textContent = "WALLET: DETECTED ✅";
-            if (mobileLinkEl) mobileLinkEl.style.display = "none";
-          } else if (isMobileOrTablet()) {
-            if (statusEl) statusEl.textContent = "WALLET: MOBILE APP";
-            if (mobileLinkEl) mobileLinkEl.style.display = "block";
-          } else {
-            if (statusEl) statusEl.textContent = "WALLET: NOT FOUND";
-          }
-        }
-
-        function generateBlockie(address) {
-          const canvas = document.createElement('canvas');
-          canvas.width = 8;
-          canvas.height = 8;
-          const ctx = canvas.getContext('2d');
-          const clean = (address || "0x000000").toLowerCase().replace('0x', '');
-          let hash = 0;
-          for (let i = 0; i < clean.length; i++) {
-            hash = clean.charCodeAt(i) + ((hash << 5) - hash);
-          }
-          const hue = Math.abs(hash % 360);
-          ctx.fillStyle = '#07131e';
-          ctx.fillRect(0, 0, 8, 8);
-          ctx.fillStyle = 'hsl(' + hue + ', 85%, 60%)';
-          for (let x = 0; x < 4; x++) {
-            for (let y = 0; y < 8; y++) {
-              if (((hash >> (x * 8 + y)) & 1) === 1) {
-                ctx.fillRect(x, y, 1, 1);
-                ctx.fillRect(7 - x, y, 1, 1);
-              }
-            }
-          }
-          return canvas.toDataURL();
-        }
-
-        function shortAddr(addr) {
-          if (!addr || addr.length < 10) return "0x000...000";
-          return addr.slice(0, 6) + "..." + addr.slice(-4);
-        }
-
-        function renderList() {
-          const listEl = document.getElementById('gb-signatures-list');
-          const countEl = document.getElementById('gb-total-count');
-          if (!listEl) return;
-
-          const sorted = signaturesData.slice().sort(function(a, b) {
-            const aPin = a.pinned || (a.address && a.address.toLowerCase() === OWNER_WALLET);
-            const bPin = b.pinned || (b.address && b.address.toLowerCase() === OWNER_WALLET);
-            if (aPin && !bPin) return -1;
-            if (!aPin && bPin) return 1;
-            return 0;
-          });
-
-          countEl.textContent = sorted.length;
-          listEl.textContent = '';
-
-          sorted.forEach(function(item) {
-            const isPin = item.pinned || (item.address && item.address.toLowerCase() === OWNER_WALLET);
-
-            const card = document.createElement('div');
-            card.className = isPin ? 'gb-card pinned' : 'gb-card';
-
-            const img = document.createElement('img');
-            img.className = 'gb-avatar';
-            img.src = generateBlockie(item.address);
-
-            const body = document.createElement('div');
-            body.className = 'gb-card-body';
-
-            const top = document.createElement('div');
-            top.className = 'gb-card-top';
-
-            const author = document.createElement('span');
-            author.className = 'gb-author';
-            const ensLabel = isPin ? OWNER_ENS : item.ens;
-            author.textContent = ensLabel
-              ? ensLabel + ' • ' + shortAddr(item.address)
-              : shortAddr(item.address) + ' • visitor';
-
-            if (isPin) {
-              const pinTag = document.createElement('span');
-              pinTag.className = 'gb-pin-tag';
-              pinTag.textContent = '📌 ANCLADA';
-              author.appendChild(pinTag);
-            }
-
-            const badge = document.createElement('span');
-            badge.className = 'gb-verified-badge';
-            badge.textContent = '✓ FIRMADA • ' + item.date;
-
-            top.appendChild(author);
-            top.appendChild(badge);
-
-            const msg = document.createElement('div');
-            msg.className = 'gb-msg';
-            msg.textContent = item.message;
-
-            const hashDiv = document.createElement('div');
-            hashDiv.className = 'gb-hash';
-            hashDiv.textContent = 'hash: ' + item.hash;
-
-            body.appendChild(top);
-            body.appendChild(msg);
-            body.appendChild(hashDiv);
-
-            card.appendChild(img);
-            card.appendChild(body);
-            listEl.appendChild(card);
-          });
-        }
-
-        async function loadFromWorker() {
-          if (WORKER_API_URL) {
-            try {
-              const res = await fetch(WORKER_API_URL);
-              if (res.ok) {
-                const data = await res.json();
-                if (Array.isArray(data) && data.length > 0) {
-                  signaturesData = data;
-                }
-              }
-            } catch (e) {}
-          }
-          renderList();
-        }
-
-        function withTimeout(promise, ms, timeoutMsg) {
-          return Promise.race([
-            promise,
-            new Promise(function(_, reject) {
-              setTimeout(function() { reject(new Error(timeoutMsg)); }, ms);
-            })
-          ]);
-        }
-
-        window.gbSignGuestbook = async function() {
-          const inputEl = document.getElementById('gb-message-input');
-          const btnEl = document.getElementById('gb-sign-btn');
-          const statusEl = document.getElementById('gb-wallet-indicator');
-          const message = inputEl.value.trim();
-
-          if (!message) {
-            alert("Escribe un mensaje antes de firmar.");
-            return;
-          }
-
-          const provider = getBestProvider();
-
-          // Si no hay provider y es móvil/tablet (incluyendo modo escritorio en tablet), abrir Deep Link real
-          if (!provider && isMobileOrTablet()) {
-            const cleanUrl = window.location.host + window.location.pathname;
-            window.location.assign("https://metamask.app.link/dapp/" + cleanUrl);
-            return;
-          }
-
-          if (!provider) {
-            alert("No se detectó MetaMask en este navegador. Si estás en modo incógnito, habilita la extensión de MetaMask o usa una ventana normal.");
-            return;
-          }
-
-          try {
-            btnEl.disabled = true;
-            btnEl.textContent = "⏳ CONECTANDO WALLET...";
-
-            // Primero verificar si ya hay cuentas autorizadas (evita bloqueos en Chrome)
-            let accounts = [];
-            try {
-              accounts = await provider.request({ method: 'eth_accounts' });
-            } catch (e) {}
-
-            if (!accounts || accounts.length === 0) {
-              accounts = await withTimeout(
-                provider.request({ method: 'eth_requestAccounts' }),
-                15000,
-                "La ventana de MetaMask no respondió. Haz clic en el icono del zorro 🦊 arriba a la derecha en tu navegador para abrirlo."
-              );
-            }
-
-            const userAddress = accounts[0];
-            statusEl.textContent = "WALLET: " + shortAddr(userAddress);
-
-            const now = new Date();
-            const dateStr = now.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
-            const payload = "Muro de Visitas Web3 - " + OWNER_ENS + "\n\nMensaje: " + message + "\nFecha: " + dateStr + "\nGas: 0 ETH";
-
-            btnEl.textContent = "✍️ CONFIRMA EN METAMASK (0 GAS)...";
-            const sig = await withTimeout(
-              provider.request({
-                method: 'personal_sign',
-                params: [payload, userAddress]
-              }),
-              30000,
-              "Abre la extensión de MetaMask arriba a la derecha para confirmar la firma."
-            );
-
-            const isOwner = userAddress.toLowerCase() === OWNER_WALLET;
-            const entry = {
-              address: userAddress,
-              ens: isOwner ? OWNER_ENS : "",
-              message: message,
-              date: dateStr,
-              hash: sig.slice(0, 6) + "..." + sig.slice(-4),
-              fullSignature: sig,
-              pinned: isOwner
-            };
-
-            if (WORKER_API_URL) {
-              const postRes = await fetch(WORKER_API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(entry)
-              });
-              if (postRes.ok) {
-                const postData = await postRes.json();
-                if (Array.isArray(postData.signatures)) {
-                  signaturesData = postData.signatures;
-                } else {
-                  if (isOwner) {
-                    signaturesData = signaturesData.filter(function(s) {
-                      return !(s.pinned || (s.address && s.address.toLowerCase() === OWNER_WALLET));
-                    });
-                  }
-                  signaturesData.unshift(entry);
-                }
-              }
-            } else {
-              if (isOwner) {
-                signaturesData = signaturesData.filter(function(s) {
-                  return !(s.pinned || (s.address && s.address.toLowerCase() === OWNER_WALLET));
-                });
-              }
-              signaturesData.unshift(entry);
-            }
-
-            renderList();
-            inputEl.value = "";
-            btnEl.textContent = "✅ ¡VISITA FIRMADA!";
-            setTimeout(function() {
-              btnEl.textContent = "🦊 CONECTAR Y FIRMAR VISITA";
-              btnEl.disabled = false;
-            }, 2500);
-          } catch (err) {
-            btnEl.textContent = "🦊 CONECTAR Y FIRMAR VISITA";
-            btnEl.disabled = false;
-            if (err && err.code !== 4001 && err.message) {
-              alert(err.message);
-            }
-          }
-        };
-
-        setTimeout(updateWalletBadge, 400);
-        loadFromWorker();
-      })();
-    </script>
   </div>
 </div>
-<!-- FIN MURO DE FIRMAS WEB3 v8 -->
 
+<script>
+(function() {
+  const WORKER_URL = "https://contadorguillermo.asesoriasblockchain.workers.dev";
+  const OWNER_WALLET = "0xC84933485ED547D7AD636d25399A6D26Dd4116F2".toLowerCase();
+
+  const PINNED_WELCOME = {
+    address: "0xC84933485ED547D7AD636d25399A6D26Dd4116F2",
+    ens: "guillermoacost.eth",
+    message: "¡Bienvenido a mi espacio Web3! Deja tu firma criptográfica gratuita aquí abajo.",
+    signature: "0x9f8c...verified_owner_welcome",
+    pinned: true,
+    timestamp: 0
+  };
+
+  const listEl = document.getElementById("gb-list");
+  const counterEl = document.getElementById("gb-counter");
+  const inputEl = document.getElementById("gb-input-msg");
+  const btnEl = document.getElementById("gb-btn-submit");
+  const feedbackEl = document.getElementById("gb-feedback");
+  const deeplinkEl = document.getElementById("gb-deeplink");
+
+  let detectedProvider = null;
+  window.addEventListener("eip6963:announceProvider", (event) => {
+    if (event.detail && event.detail.provider) {
+      if (event.detail.info && event.detail.info.rdns === "io.metamask") {
+        detectedProvider = event.detail.provider;
+      } else if (!detectedProvider) {
+        detectedProvider = event.detail.provider;
+      }
+    }
+  });
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+
+  async function getWalletProvider() {
+    if (detectedProvider) return detectedProvider;
+    if (window.ethereum) {
+      if (Array.isArray(window.ethereum.providers)) {
+        const mm = window.ethereum.providers.find(p => p.isMetaMask);
+        if (mm) return mm;
+      }
+      return window.ethereum;
+    }
+    return new Promise((resolve) => {
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries++;
+        if (detectedProvider || window.ethereum) {
+          clearInterval(timer);
+          resolve(detectedProvider || window.ethereum);
+        } else if (tries >= 15) {
+          clearInterval(timer);
+          resolve(null);
+        }
+      }, 200);
+    });
+  }
+
+  setTimeout(async () => {
+    const p = await getWalletProvider();
+    if (!p && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+      deeplinkEl.style.display = "block";
+    }
+  }, 1000);
+
+  function makeAvatar(addr) {
+    let hash = 0;
+    for (let i = 0; i < addr.length; i++) {
+      hash = addr.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const hue = Math.abs(hash) % 360;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><rect width="36" height="36" fill="hsl(${hue},70%,22%)"/><circle cx="18" cy="14" r="7" fill="hsl(${hue},85%,62%)"/><rect x="8" y="24" width="20" height="10" rx="5" fill="hsl(${hue},85%,62%)"/></svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  }
+
+  function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[s]));
+  }
+
+  function shortAddr(addr) {
+    return addr ? addr.slice(0, 6) + "..." + addr.slice(-4) : "0x0000...0000";
+  }
+
+  function renderSignatures(signatures) {
+    const allItems = [PINNED_WELCOME, ...signatures.filter(item => !item.pinned)];
+    counterEl.textContent = `${allItems.length} ${allItems.length === 1 ? "firma" : "firmas"}`;
+
+    listEl.innerHTML = allItems.map(item => {
+      const isOwner = item.address && item.address.toLowerCase() === OWNER_WALLET;
+      const authorLabel = item.ens ? escapeHTML(item.ens) : shortAddr(item.address);
+      const pinTag = item.pinned ? `<span class="gb-pin-tag">ANCLADO</span>` : "";
+      const hashPreview = item.signature ? shortAddr(item.signature) : "EIP-191";
+
+      return `
+        <div class="gb-card ${item.pinned ? "pinned" : ""}">
+          <img class="gb-avatar" src="${makeAvatar(item.address || "0x0")}" alt="avatar">
+          <div class="gb-card-body">
+            <div class="gb-card-top">
+              <span class="gb-author">${authorLabel}${pinTag}</span>
+              <span class="gb-verified-badge">✓ ${isOwner ? "Owner" : "Verificada"}</span>
+            </div>
+            <p class="gb-msg">${escapeHTML(item.message)}</p>
+            <div class="gb-hash">Hash: ${hashPreview}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function loadSignatures() {
+    try {
+      const res = await fetch(WORKER_URL, { method: "GET" });
+      if (!res.ok) throw new Error("Error");
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (Array.isArray(data.signatures) ? data.signatures : []);
+      renderSignatures(list);
+    } catch (e) {
+      renderSignatures([]);
+    }
+  }
+
+  btnEl.addEventListener("click", async () => {
+    const message = inputEl.value.trim();
+    if (!message) {
+      feedbackEl.textContent = "Escribe un mensaje antes de firmar.";
+      return;
+    }
+
+    try {
+      btnEl.disabled = true;
+      feedbackEl.textContent = "Buscando MetaMask...";
+      const provider = await getWalletProvider();
+
+      if (!provider) {
+        feedbackEl.textContent = "Abre esta web dentro del navegador de MetaMask.";
+        deeplinkEl.style.display = "block";
+        return;
+      }
+
+      feedbackEl.textContent = "Autoriza la conexión en MetaMask...";
+      let accounts = await provider.request({ method: "eth_accounts" });
+      if (!accounts || accounts.length === 0) {
+        accounts = await provider.request({ method: "eth_requestAccounts" });
+      }
+      const address = accounts[0];
+
+      feedbackEl.textContent = "Firma el mensaje en tu wallet...";
+      const signature = await provider.request({
+        method: "personal_sign",
+        params: [message, address]
+      });
+
+      feedbackEl.textContent = "Guardando firma en la red...";
+      const response = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          address,
+          message,
+          signature,
+          timestamp: Date.now()
+        })
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(errText || "El servidor rechazó la firma");
+      }
+
+      inputEl.value = "";
+      feedbackEl.textContent = "¡Firma guardada y verificada!";
+      await loadSignatures();
+    } catch (err) {
+      feedbackEl.textContent = "Aviso: " + (err.message || "Firma cancelada");
+    } finally {
+      btnEl.disabled = false;
+    }
+  });
+
+  loadSignatures();
+})();
+</script>
+<!-- FIN MURO DE FIRMAS WEB3 v8 -->
 
 
 <section xmlns="http://www.w3.org/1999/xhtml"  class="w-full bg-p-black">
