@@ -811,7 +811,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     <div class="gb-form-box">
       <textarea id="gb-input-msg" class="gb-textarea" maxlength="220" placeholder="Escribe tu mensaje para dejar tu huella en el libro de visitas..."></textarea>
       <button id="gb-btn-submit" class="gb-btn-sign" type="button">FIRMAR CON METAMASK</button>
-      <a id="gb-deeplink" class="gb-deeplink-btn" href="https://metamask.app.link/dapp/guillermoacost.com" style="display:none;">ABRIR EN APP METAMASK</a>
       <div id="gb-feedback" class="gb-subtext">Sin costo de gas • Verificación EIP-191</div>
     </div>
 
@@ -834,7 +833,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
   const inputEl = document.getElementById("gb-input-msg");
   const btnEl = document.getElementById("gb-btn-submit");
   const feedbackEl = document.getElementById("gb-feedback");
-  const deeplinkEl = document.getElementById("gb-deeplink");
 
   const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   let detectedProvider = null;
@@ -876,19 +874,13 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         if (p) {
           clearInterval(timer);
           resolve(p);
-        } else if (tries >= 10) {
+        } else if (tries >= 8) {
           clearInterval(timer);
           resolve(null);
         }
       }, 150);
     });
   }
-
-  setTimeout(() => {
-    if (!getImmediateProvider() && isMobile && deeplinkEl) {
-      deeplinkEl.style.display = "block";
-    }
-  }, 600);
 
   function stringToHex(str) {
     const bytes = new TextEncoder().encode(str);
@@ -969,9 +961,8 @@ CEO: (₿) guillermoacosta.eth (Ξ)
 
       if (!provider) {
         if (isMobile) {
-          if (deeplinkEl) deeplinkEl.style.display = "block";
-          feedbackEl.textContent = "Redirigiendo a la app MetaMask (o tienda de apps)...";
-          window.location.href = METAMASK_DEEPLINK;
+          feedbackEl.textContent = "Abriendo MetaMask...";
+          window.location.assign(METAMASK_DEEPLINK);
         } else {
           feedbackEl.textContent = "No se detectó MetaMask. Instala la extensión en tu navegador.";
         }
