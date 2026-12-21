@@ -878,6 +878,11 @@ CEO: (₿) guillermoacosta.eth (Ξ)
     }
   }, 1000);
 
+  function stringToHex(str) {
+    const bytes = new TextEncoder().encode(str);
+    return "0x" + Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
   function makeAvatar(addr) {
     let hash = 0;
     for (let i = 0; i < addr.length; i++) {
@@ -899,7 +904,14 @@ CEO: (₿) guillermoacosta.eth (Ξ)
   }
 
   function renderSignatures(signatures) {
-    const items = Array.isArray(signatures) ? signatures : [];
+    const rawItems = Array.isArray(signatures) ? signatures : [];
+
+    const items = [...rawItems].sort((a, b) => {
+      const aPinned = a.pinned || (a.address && a.address.toLowerCase() === OWNER_WALLET) ? 1 : 0;
+      const bPinned = b.pinned || (b.address && b.address.toLowerCase() === OWNER_WALLET) ? 1 : 0;
+      return bPinned - aPinned;
+    });
+
     counterEl.textContent = `${items.length} ${items.length === 1 ? "firma" : "firmas"}`;
 
     listEl.innerHTML = items.map(item => {
@@ -945,7 +957,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
 
     try {
       btnEl.disabled = true;
-      feedbackEl.textContent = "Buscando MetaMask...";
+      feedbackEl.textContent = "Buscando wallet...";
       const provider = await getWalletProvider();
 
       if (!provider) {
@@ -954,17 +966,15 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         return;
       }
 
-      feedbackEl.textContent = "Autoriza la conexión en MetaMask...";
-      let accounts = await provider.request({ method: "eth_accounts" });
-      if (!accounts || accounts.length === 0) {
-        accounts = await provider.request({ method: "eth_requestAccounts" });
-      }
+      feedbackEl.textContent = "Conectando cuenta...";
+      const accounts = await provider.request({ method: "eth_requestAccounts" });
       const address = accounts[0];
 
       feedbackEl.textContent = "Firma el mensaje en tu wallet...";
+      const hexMessage = stringToHex(message);
       const fullSignature = await provider.request({
         method: "personal_sign",
-        params: [message, address]
+        params: [hexMessage, address]
       });
 
       const hash = shortAddr(fullSignature);
@@ -996,7 +1006,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
       feedbackEl.textContent = "¡Firma guardada y verificada!";
       await loadSignatures();
     } catch (err) {
-      feedbackEl.textContent = "Aviso: " + (err.message || "Firma cancelada");
+      feedbackEl.textContent = "Aviso: " + (err.code === 4001 ? "Firma cancelada por el usuario." : (err.message || "Error al firmar"));
     } finally {
       btnEl.disabled = false;
     }
