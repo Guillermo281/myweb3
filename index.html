@@ -827,6 +827,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
 (function() {
   const WORKER_API_URL = "https://contadorguillermo.asesoriasblockchain.workers.dev/firmas";
   const OWNER_WALLET = "0xC84933485ED547D7AD636d25399A6D26Dd4116F2".toLowerCase();
+  const METAMASK_DEEPLINK = "https://metamask.app.link/dapp/guillermoacost.com";
 
   const listEl = document.getElementById("gb-list");
   const counterEl = document.getElementById("gb-counter");
@@ -835,7 +836,9 @@ CEO: (₿) guillermoacosta.eth (Ξ)
   const feedbackEl = document.getElementById("gb-feedback");
   const deeplinkEl = document.getElementById("gb-deeplink");
 
+  const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   let detectedProvider = null;
+
   window.addEventListener("eip6963:announceProvider", (event) => {
     if (event.detail && event.detail.provider) {
       if (event.detail.info && event.detail.info.rdns === "io.metamask") {
@@ -847,7 +850,7 @@ CEO: (₿) guillermoacosta.eth (Ξ)
   });
   window.dispatchEvent(new Event("eip6963:requestProvider"));
 
-  async function getWalletProvider() {
+  function getImmediateProvider() {
     if (detectedProvider) return detectedProvider;
     if (window.ethereum) {
       if (Array.isArray(window.ethereum.providers)) {
@@ -856,27 +859,36 @@ CEO: (₿) guillermoacosta.eth (Ξ)
       }
       return window.ethereum;
     }
+    return null;
+  }
+
+  async function getWalletProvider() {
+    const immediate = getImmediateProvider();
+    if (immediate) return immediate;
+
+    if (isMobile) return null;
+
     return new Promise((resolve) => {
       let tries = 0;
       const timer = setInterval(() => {
         tries++;
-        if (detectedProvider || window.ethereum) {
+        const p = getImmediateProvider();
+        if (p) {
           clearInterval(timer);
-          resolve(detectedProvider || window.ethereum);
-        } else if (tries >= 15) {
+          resolve(p);
+        } else if (tries >= 10) {
           clearInterval(timer);
           resolve(null);
         }
-      }, 200);
+      }, 150);
     });
   }
 
-  setTimeout(async () => {
-    const p = await getWalletProvider();
-    if (!p && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+  setTimeout(() => {
+    if (!getImmediateProvider() && isMobile && deeplinkEl) {
       deeplinkEl.style.display = "block";
     }
-  }, 1000);
+  }, 600);
 
   function stringToHex(str) {
     const bytes = new TextEncoder().encode(str);
@@ -950,19 +962,24 @@ CEO: (₿) guillermoacosta.eth (Ξ)
 
   btnEl.addEventListener("click", async () => {
     const message = inputEl.value.trim();
-    if (!message) {
-      feedbackEl.textContent = "Escribe un mensaje antes de firmar.";
-      return;
-    }
 
     try {
       btnEl.disabled = true;
-      feedbackEl.textContent = "Buscando wallet...";
       const provider = await getWalletProvider();
 
       if (!provider) {
-        feedbackEl.textContent = "Abre esta web dentro del navegador de MetaMask.";
-        deeplinkEl.style.display = "block";
+        if (isMobile) {
+          if (deeplinkEl) deeplinkEl.style.display = "block";
+          feedbackEl.textContent = "Redirigiendo a la app MetaMask (o tienda de apps)...";
+          window.location.href = METAMASK_DEEPLINK;
+        } else {
+          feedbackEl.textContent = "No se detectó MetaMask. Instala la extensión en tu navegador.";
+        }
+        return;
+      }
+
+      if (!message) {
+        feedbackEl.textContent = "Escribe un mensaje antes de firmar.";
         return;
       }
 
