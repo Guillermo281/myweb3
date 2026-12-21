@@ -955,6 +955,12 @@ CEO: (₿) guillermoacosta.eth (Ξ)
   btnEl.addEventListener("click", async () => {
     const message = inputEl.value.trim();
 
+    if (!message) {
+      feedbackEl.textContent = "Antes de firmar debes escribir un mensaje.";
+      inputEl.focus();
+      return;
+    }
+
     try {
       btnEl.disabled = true;
       const provider = await getWalletProvider();
@@ -966,11 +972,6 @@ CEO: (₿) guillermoacosta.eth (Ξ)
         } else {
           feedbackEl.textContent = "No se detectó MetaMask. Instala la extensión en tu navegador.";
         }
-        return;
-      }
-
-      if (!message) {
-        feedbackEl.textContent = "Escribe un mensaje antes de firmar.";
         return;
       }
 
