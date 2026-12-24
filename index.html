@@ -1125,10 +1125,12 @@
   const CONTRATO_TOKEN_ETHB = "0x51E0686cF955083d9536F01D42c702919bF29d75";
   const CONTRATO_DISPENSADOR_ETHB = "0x0000000000000000000000000000000000000000";
 
-    /* CONEXIÓN WALLET EN MÓDULO 1 (EIP-6963 PC + DEEP LINK MÓVIL) */
+      /* CONEXIÓN Y DESCONEXIÓN WALLET EN MÓDULO 1 (EIP-6963 PC + DEEP LINK MÓVIL) */
   const btnConnectM1 = document.getElementById("m1-connect-wallet");
   const stripWalletM1 = document.getElementById("m1-wallet-status");
+  const MM_DAPP_URL = "https://" + "metamask.app.link" + "/dapp/guillermoacost.com";
   let m1Eip6963Provider = null;
+  let m1ConnectedAccount = null;
 
   window.addEventListener("eip6963:announceProvider", (ev) => {
     if (ev.detail && ev.detail.provider) {
@@ -1153,9 +1155,54 @@
     return null;
   }
 
+  function setDisconnectedUI() {
+    m1ConnectedAccount = null;
+    if (btnConnectM1) {
+      btnConnectM1.textContent = "🦊 CONECTAR WALLET";
+      btnConnectM1.style.background = "linear-gradient(90deg,#0284c7,#00f0ff)";
+      btnConnectM1.style.color = "#020617";
+      btnConnectM1.title = "Conectar Wallet Web3";
+    }
+    if (stripWalletM1) {
+      stripWalletM1.style.color = "#00ff88";
+      stripWalletM1.style.borderColor = "rgba(0,255,136,0.3)";
+      stripWalletM1.textContent = "● NODO ACTIVO: guillermoacost.eth | Polygon PoS | 100 ETHB por firma";
+    }
+  }
+
+  function setConnectedUI(userAddr) {
+    m1ConnectedAccount = userAddr;
+    const short = userAddr.slice(0, 6) + "..." + userAddr.slice(-4);
+    if (btnConnectM1) {
+      btnConnectM1.textContent = `🟢 ${short} · DESCONECTAR`;
+      btnConnectM1.style.background = "linear-gradient(90deg,#064e3b,#047857)";
+      btnConnectM1.style.color = "#ecfdf5";
+      btnConnectM1.title = "Clic para desconectar tu wallet";
+    }
+    if (stripWalletM1) {
+      stripWalletM1.style.color = "#00ff88";
+      stripWalletM1.style.borderColor = "rgba(0,255,136,0.45)";
+      stripWalletM1.textContent = `● WALLET CONECTADA: ${short} | Polygon PoS | Clic en el botón superior para salir`;
+    }
+  }
+
   if (btnConnectM1) {
     btnConnectM1.addEventListener("click", async () => {
       let provider = detectM1Provider();
+
+      // Si ya está conectada, ejecutar desconexión limpia y revocar permiso en MetaMask
+      if (m1ConnectedAccount) {
+        if (provider && provider.request) {
+          try {
+            await provider.request({
+              method: "wallet_revokePermissions",
+              params: [{ eth_accounts: {} }]
+            });
+          } catch (err) {}
+        }
+        setDisconnectedUI();
+        return;
+      }
 
       if (!provider && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
         await new Promise(r => setTimeout(r, 350));
@@ -1164,8 +1211,7 @@
 
       if (!provider) {
         if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
-         window.location.assign("https://metamask.app.link/dapp/guillermoacost.com");
-
+          window.location.assign(MM_DAPP_URL);
         } else {
           if (stripWalletM1) {
             stripWalletM1.style.color = "#fbbf24";
@@ -1180,16 +1226,11 @@
       try {
         btnConnectM1.textContent = "⏳ CONECTANDO...";
         const accs = await provider.request({ method: "eth_requestAccounts" });
-        const userAddr = accs[0];
-        const short = userAddr.slice(0, 6) + "..." + userAddr.slice(-4);
-        btnConnectM1.textContent = "🟢 " + short;
-        if (stripWalletM1) {
-          stripWalletM1.style.color = "#00ff88";
-          stripWalletM1.style.borderColor = "rgba(0,255,136,0.3)";
-          stripWalletM1.textContent = `● WALLET CONECTADA: ${short} | Polygon PoS | 100 ETHB por firma`;
+        if (accs && accs[0]) {
+          setConnectedUI(accs[0]);
         }
       } catch (e) {
-        btnConnectM1.textContent = "🦊 CONECTAR WALLET";
+        setDisconnectedUI();
         if (stripWalletM1 && e.code === 4001) {
           stripWalletM1.textContent = "⚠️ Conexión cancelada por el usuario.";
         }
