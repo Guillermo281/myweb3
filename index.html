@@ -446,6 +446,340 @@
       </div>
     </div>
   </section>
+  <!-- ========================================================= -->
+  <!-- CONSTELACIÓN ESPACIAL DAO 3D INTERACTIVA (SIN BORDES)     -->
+  <!-- ========================================================= -->
+  <section id="modulo-dao-espacial" style="
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    height: 520px;
+    margin: -6px auto;
+    background: radial-gradient(ellipse at 50% 50%, rgba(7, 30, 61, 0.72) 0%, rgba(3, 13, 31, 0.35) 52%, rgba(0, 0, 0, 0) 76%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 58%, transparent 96%);
+    mask-image: radial-gradient(ellipse at 50% 50%, #000 58%, transparent 96%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  ">
+    <div style="
+      position: relative;
+      z-index: 2;
+      margin-top: 18px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      background: rgba(2, 12, 27, 0.55);
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 1.6px;
+      color: #38bdf8;
+      text-transform: uppercase;
+      pointer-events: none;
+    ">
+      ● RED DESCENTRALIZADA DAO • CONSENSO SIN JERARQUÍA
+    </div>
+
+    <canvas id="daoSpaceCanvas" style="
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: grab;
+    "></canvas>
+
+    <div style="
+      position: relative;
+      z-index: 2;
+      margin-bottom: 18px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: rgba(2, 12, 27, 0.55);
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: #e0f2fe;
+      letter-spacing: 0.8px;
+      pointer-events: none;
+      text-align: center;
+    ">
+      NODO: <span style="color: #00f0ff; font-weight: bold;">guillermoacost.eth</span> • TOCA Y DESLIZA PARA GIRAR 360°
+    </div>
+  </section>
+
+  <style>
+    @media (max-width: 640px) {
+      #modulo-dao-espacial {
+        height: 430px !important;
+      }
+    }
+  </style>
+
+  <script>
+  (function() {
+    const canvas = document.getElementById('daoSpaceCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const VELOCIDAD = 1.8;
+    const CANTIDAD_NODOS = 24;
+    let width = 0, height = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const stars = Array.from({ length: 85 }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: Math.random() * 1.4 + 0.3,
+      alpha: Math.random() * 0.8 + 0.2,
+      twinkle: Math.random() * 0.03 + 0.01
+    }));
+
+    function createSphereVertices(count) {
+      const pts = [];
+      const phi = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < count; i++) {
+        const y = 1 - (i / (count - 1)) * 2;
+        const radius = Math.sqrt(1 - y * y);
+        const theta = phi * i;
+        pts.push({ x: Math.cos(theta) * radius, y: y, z: Math.sin(theta) * radius });
+      }
+      return pts;
+    }
+
+    const outerSphere = createSphereVertices(42);
+    const innerSphere = createSphereVertices(26);
+
+    const daoNodes = Array.from({ length: CANTIDAD_NODOS }, (_, i) => {
+      const angle = (i / CANTIDAD_NODOS) * Math.PI * 2 + Math.random() * 0.4;
+      const distFactor = 0.28 + Math.random() * 0.22;
+      return {
+        x: 0.5 + Math.cos(angle) * distFactor,
+        y: 0.5 + Math.sin(angle) * distFactor,
+        vx: (Math.random() - 0.5) * 0.0014 * VELOCIDAD,
+        vy: (Math.random() - 0.5) * 0.0014 * VELOCIDAD,
+        hasAvatar: i % 2 === 0,
+        size: i % 3 === 0 ? 15 : 11,
+        pulseOffset: Math.random() * Math.PI * 2
+      };
+    });
+
+    const pulses = [];
+    function spawnPulse() {
+      if (daoNodes.length < 2) return;
+      const a = Math.floor(Math.random() * daoNodes.length);
+      let b = Math.floor(Math.random() * daoNodes.length);
+      if (a === b) b = (a + 1) % daoNodes.length;
+      pulses.push({ from: a, to: b, progress: 0, speed: (0.012 + Math.random() * 0.01) * VELOCIDAD });
+    }
+
+    let rotY1 = 0, rotX1 = 0, rotY2 = 0, rotZ2 = 0, velRotX = 0, velRotY = 0;
+    let isDragging = false, lastPointerX = 0, lastPointerY = 0, pointerPos = null, frame = 0;
+
+    function getRelativeCoords(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      canvas.style.cursor = 'grabbing';
+      const pos = getRelativeCoords(e.clientX, e.clientY);
+      lastPointerX = pos.x; lastPointerY = pos.y; pointerPos = pos;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      const pos = getRelativeCoords(e.clientX, e.clientY);
+      if (pos.x >= 0 && pos.x <= width && pos.y >= 0 && pos.y <= height) pointerPos = pos;
+      else if (!isDragging) pointerPos = null;
+      if (!isDragging) return;
+      const dx = pos.x - lastPointerX, dy = pos.y - lastPointerY;
+      velRotY = dx * 0.008; velRotX = -dy * 0.008;
+      rotY1 += velRotY; rotX1 += velRotX; rotY2 -= velRotY * 1.2;
+      lastPointerX = pos.x; lastPointerY = pos.y;
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDragging) { isDragging = false; canvas.style.cursor = 'grab'; }
+    });
+    canvas.addEventListener('mouseleave', () => { if (!isDragging) pointerPos = null; });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        const pos = getRelativeCoords(e.touches[0].clientX, e.touches[0].clientY);
+        lastPointerX = pos.x; lastPointerY = pos.y; pointerPos = pos;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      const pos = getRelativeCoords(e.touches[0].clientX, e.touches[0].clientY);
+      const dx = pos.x - lastPointerX, dy = pos.y - lastPointerY;
+      if (Math.abs(dx) > Math.abs(dy) * 0.7) e.preventDefault();
+      velRotY = dx * 0.01; velRotX = -dy * 0.01;
+      rotY1 += velRotY; rotX1 += velRotX; rotY2 -= velRotY * 1.2;
+      lastPointerX = pos.x; lastPointerY = pos.y; pointerPos = pos;
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      isDragging = false;
+      setTimeout(() => { if (!isDragging) pointerPos = null; }, 400);
+    });
+
+    function project3D(pt, radius, rx, ry, rz, cx, cy) {
+      let { x, y, z } = pt;
+      let y1 = y * Math.cos(rx) - z * Math.sin(rx);
+      let z1 = y * Math.sin(rx) + z * Math.cos(rx);
+      let x2 = x * Math.cos(ry) + z1 * Math.sin(ry);
+      let z2 = -x * Math.sin(ry) + z1 * Math.cos(ry);
+      let x3 = x2 * Math.cos(rz) - y1 * Math.sin(rz);
+      let y3 = x2 * Math.sin(rz) + y1 * Math.cos(rz);
+      const scale = 320 / (320 + z2 * radius);
+      return { x: cx + x3 * radius * scale, y: cy + y3 * radius * scale, z: z2 };
+    }
+
+    function drawWireframeSphere(vertices, radius, rx, ry, rz, cx, cy, lineColor, dotColor, maxDist) {
+      const projected = vertices.map(v => project3D(v, radius, rx, ry, rz, cx, cy));
+      for (let i = 0; i < projected.length; i++) {
+        for (let j = i + 1; j < projected.length; j++) {
+          const dist = Math.hypot(projected[i].x - projected[j].x, projected[i].y - projected[j].y);
+          if (dist < maxDist) {
+            const depthAlpha = ((projected[i].z + projected[j].z + 2) / 4) * 0.55 + 0.12;
+            ctx.strokeStyle = lineColor.replace('ALPHA', depthAlpha.toFixed(2));
+            ctx.lineWidth = 0.9;
+            ctx.beginPath(); ctx.moveTo(projected[i].x, projected[i].y); ctx.lineTo(projected[j].x, projected[j].y); ctx.stroke();
+          }
+        }
+      }
+      projected.forEach(p => {
+        const alpha = ((p.z + 1) / 2) * 0.75 + 0.25;
+        ctx.fillStyle = dotColor.replace('ALPHA', alpha.toFixed(2));
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.z > 0 ? 2.3 : 1.3, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function drawPersonIcon(x, y, r) {
+      ctx.save(); ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath(); ctx.arc(x, y - r * 0.22, r * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y + r * 0.45, r * 0.48, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      frame++;
+      const cx = width / 2, cy = height / 2;
+      const baseRadius = Math.min(width, height) * 0.26;
+
+      stars.forEach(s => {
+        s.alpha += s.twinkle;
+        if (s.alpha > 1 || s.alpha < 0.2) s.twinkle *= -1;
+        ctx.fillStyle = `rgba(224, 242, 254, ${s.alpha.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      const nebula = ctx.createRadialGradient(cx, cy, baseRadius * 0.2, cx, cy, baseRadius * 2.1);
+      nebula.addColorStop(0, 'rgba(0, 229, 255, 0.22)');
+      nebula.addColorStop(0.5, 'rgba(0, 136, 255, 0.08)');
+      nebula.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = nebula;
+      ctx.beginPath(); ctx.arc(cx, cy, baseRadius * 2.1, 0, Math.PI * 2); ctx.fill();
+
+      daoNodes.forEach(n => {
+        n.x += n.vx; n.y += n.vy;
+        if (pointerPos) {
+          const dx = pointerPos.x - n.x * width, dy = pointerPos.y - n.y * height;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 140 && dist > 20) { n.x += (dx / dist) * 0.0012; n.y += (dy / dist) * 0.0012; }
+        }
+        if (n.x < 0.07 || n.x > 0.93) n.vx *= -1;
+        if (n.y < 0.12 || n.y > 0.88) n.vy *= -1;
+      });
+      const maxLinkDist = Math.min(width, height) * 0.34;
+      for (let i = 0; i < daoNodes.length; i++) {
+        const nx = daoNodes[i].x * width, ny = daoNodes[i].y * height;
+        if (pointerPos) {
+          const distPointer = Math.hypot(nx - pointerPos.x, ny - pointerPos.y);
+          if (distPointer < 150) {
+            ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - distPointer / 150) * 0.7})`;
+            ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(pointerPos.x, pointerPos.y); ctx.stroke();
+          }
+        }
+        const distCenter = Math.hypot(nx - cx, ny - cy);
+        if (distCenter < baseRadius * 2.2) {
+          ctx.strokeStyle = `rgba(0, 168, 255, ${(1 - distCenter / (baseRadius * 2.2)) * 0.28})`;
+          ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(cx, cy); ctx.stroke();
+        }
+        for (let j = i + 1; j < daoNodes.length; j++) {
+          const mx = daoNodes[j].x * width, my = daoNodes[j].y * height;
+          const d = Math.hypot(nx - mx, ny - my);
+          if (d < maxLinkDist) {
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - d / maxLinkDist) * 0.45})`;
+            ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(mx, my); ctx.stroke();
+          }
+        }
+      }
+
+      if (frame % Math.max(10, Math.round(28 / VELOCIDAD)) === 0) spawnPulse();
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const p = pulses[i]; p.progress += p.speed;
+        if (p.progress >= 1) { pulses.splice(i, 1); continue; }
+        const n1 = daoNodes[p.from], n2 = daoNodes[p.to];
+        const px = (n1.x + (n2.x - n1.x) * p.progress) * width, py = (n1.y + (n2.y - n1.y) * p.progress) * height;
+        ctx.save(); ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 10; ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+
+      if (!isDragging) {
+        rotY1 += 0.0045 * VELOCIDAD + velRotY; rotX1 += 0.0022 * VELOCIDAD + velRotX;
+        rotY2 -= 0.0065 * VELOCIDAD + velRotY * 1.1; rotZ2 += 0.003 * VELOCIDAD;
+        velRotX *= 0.94; velRotY *= 0.94;
+      }
+
+      drawWireframeSphere(outerSphere, baseRadius, rotX1, rotY1, 0, cx, cy, 'rgba(0, 168, 255, ALPHA)', 'rgba(56, 189, 248, ALPHA)', baseRadius * 0.85);
+      drawWireframeSphere(innerSphere, baseRadius * 0.62, 0.3, rotY2, rotZ2, cx, cy, 'rgba(0, 240, 255, ALPHA)', 'rgba(255, 255, 255, ALPHA)', baseRadius * 0.72);
+
+      ctx.save();
+      ctx.font = `bold ${Math.round(baseRadius * 0.36)}px "Courier New", monospace`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 22; ctx.fillStyle = '#e0f2fe';
+      ctx.fillText('DAO', cx, cy); ctx.restore();
+
+      daoNodes.forEach(n => {
+        const nx = n.x * width, ny = n.y * height;
+        const pulse = Math.sin(frame * 0.05 * VELOCIDAD + n.pulseOffset) * 2.5;
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(nx, ny, n.size + pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(6, 30, 66, 0.88)';
+        ctx.beginPath(); ctx.arc(nx, ny, n.size - 2, 0, Math.PI * 2); ctx.fill();
+        if (n.hasAvatar) drawPersonIcon(nx, ny, n.size - 2);
+        else {
+          ctx.save(); ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 12; ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(nx, ny, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+      });
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+  })();
+  </script>
+
 
   <!-- MÓDULO 3: OFICINA VIRTUAL 3D (ONCYBER) -->
   <section class="w4-box">
