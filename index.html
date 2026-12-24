@@ -1125,30 +1125,77 @@
   const CONTRATO_TOKEN_ETHB = "0x51E0686cF955083d9536F01D42c702919bF29d75";
   const CONTRATO_DISPENSADOR_ETHB = "0x0000000000000000000000000000000000000000";
 
-  /* CONEXIÓN WALLET EN MÓDULO 1 */
+    /* CONEXIÓN WALLET EN MÓDULO 1 (EIP-6963 PC + DEEP LINK MÓVIL) */
   const btnConnectM1 = document.getElementById("m1-connect-wallet");
   const stripWalletM1 = document.getElementById("m1-wallet-status");
+  let m1Eip6963Provider = null;
+
+  window.addEventListener("eip6963:announceProvider", (ev) => {
+    if (ev.detail && ev.detail.provider) {
+      if (ev.detail.info && ev.detail.info.rdns === "io.metamask") {
+        m1Eip6963Provider = ev.detail.provider;
+      } else if (!m1Eip6963Provider) {
+        m1Eip6963Provider = ev.detail.provider;
+      }
+    }
+  });
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+
+  function detectM1Provider() {
+    if (m1Eip6963Provider) return m1Eip6963Provider;
+    if (window.ethereum) {
+      if (Array.isArray(window.ethereum.providers)) {
+        const mm = window.ethereum.providers.find(p => p.isMetaMask);
+        if (mm) return mm;
+      }
+      return window.ethereum;
+    }
+    return null;
+  }
+
   if (btnConnectM1) {
     btnConnectM1.addEventListener("click", async () => {
-      if (!window.ethereum) {
-        if (/Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+      let provider = detectM1Provider();
+
+      if (!provider && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+        await new Promise(r => setTimeout(r, 350));
+        provider = detectM1Provider();
+      }
+
+      if (!provider) {
+        if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
           window.location.assign("https://app.link");
         } else {
-          alert("Instala la extensión de MetaMask en tu navegador para conectar tu wallet.");
+          if (stripWalletM1) {
+            stripWalletM1.style.color = "#fbbf24";
+            stripWalletM1.style.borderColor = "rgba(251,191,36,0.55)";
+            stripWalletM1.textContent = "⚠️ Debes instalar una wallet blockchain en tu navegador para conectarte.";
+          }
+          alert("Debes instalar una wallet blockchain (como MetaMask) en tu navegador.");
         }
         return;
       }
+
       try {
-        const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
+        btnConnectM1.textContent = "⏳ CONECTANDO...";
+        const accs = await provider.request({ method: "eth_requestAccounts" });
         const userAddr = accs[0];
         const short = userAddr.slice(0, 6) + "..." + userAddr.slice(-4);
         btnConnectM1.textContent = "🟢 " + short;
         if (stripWalletM1) {
+          stripWalletM1.style.color = "#00ff88";
+          stripWalletM1.style.borderColor = "rgba(0,255,136,0.3)";
           stripWalletM1.textContent = `● WALLET CONECTADA: ${short} | Polygon PoS | 100 ETHB por firma`;
         }
-      } catch (e) {}
+      } catch (e) {
+        btnConnectM1.textContent = "🦊 CONECTAR WALLET";
+        if (stripWalletM1 && e.code === 4001) {
+          stripWalletM1.textContent = "⚠️ Conexión cancelada por el usuario.";
+        }
+      }
     });
   }
+
 
   const WOMPI_URL = atob("aHR0cHM6Ly9jaGVja291dC53b21waS5jby9sL1ZQT1NfSEV5WmI3");
   const QR_API = atob("aHR0cHM6Ly9hcGkucXJzZXJ2ZXIuY29tL3YxL2NyZWF0ZS1xci1jb2RlLz9zaXplPTI2MHgyNjAmZGF0YT0=");
