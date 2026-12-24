@@ -1264,53 +1264,28 @@
       window.open(atob("aHR0cHM6Ly9tZXRhbWFzay5hcHAubGluay9zZW5kLw==") + WALLET, "_blank");
     }
   };
-  /* 3. CONTROL LÁMPARA SWITCHBOT ANCLADO A WALLET (1 OPORTUNIDAD ETERNA SIN TIEMPO) */
+    /* 3. CONTROL LÁMPARA SWITCHBOT ANCLADO A WALLET (1 USO POR CADA UNO DE LOS 6 BOTONES) */
   let signedAddressesCache = new Set([OWNER_WALLET]);
   let lampButtonsBound = false;
+  let lampResetTimer = null;
 
-  function hasUsedLamp(addr) {
-    return addr ? localStorage.getItem("lamp_used_" + addr.toLowerCase()) === "true" : false;
+  function getUsedColorsSet(addr) {
+    if (!addr) return new Set();
+    try {
+      const raw = localStorage.getItem("lamp_colors_used_" + addr.toLowerCase());
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch (e) {
+      return new Set();
+    }
   }
 
-  function markLampUsed(addr) {
-    if (addr) localStorage.setItem("lamp_used_" + addr.toLowerCase(), "true");
+  function markColorUsed(addr, color) {
+    if (!addr || !color) return;
+    const used = getUsedColorsSet(addr);
+    used.add(color);
+    localStorage.setItem("lamp_colors_used_" + addr.toLowerCase(), JSON.stringify(Array.from(used)));
+    return used;
   }
-
-  function setLampButtonsState(enabled, messageText, colorHex) {
-    const msg = document.getElementById("lamp-lock-msg");
-    if (msg) {
-      msg.style.color = colorHex || (enabled ? "#00ff6e" : "#fbbf24");
-      msg.textContent = messageText;
-    }
-    document.querySelectorAll(".swatch-btn").forEach(btn => {
-      if (enabled) btn.classList.add("unlocked");
-      else btn.classList.remove("unlocked");
-    });
-  }
-
-  function evaluateLampPermission(walletAddr) {
-    if (!walletAddr) {
-      setLampButtonsState(false, "🔒 Conecta tu wallet en el Módulo 1 o firma el Muro Web3 para activar tu oportunidad.", "#fbbf24");
-      return;
-    }
-    const clean = walletAddr.toLowerCase();
-
-    if (clean === OWNER_WALLET) {
-      setLampButtonsState(true, "👑 MODO ADMINISTRADOR ACTIVO — Control ilimitado de la lámpara física:", "#00ff6e");
-      return;
-    }
-    if (!signedAddressesCache.has(clean)) {
-      setLampButtonsState(false, "🔒 Wallet conectada sin firma. Firma el Muro Web3 (Módulo 8) para ganar 1 oportunidad.", "#fbbf24");
-      return;
-    }
-    if (hasUsedLamp(clean)) {
-      setLampButtonsState(false, "✅ OPORTUNIDAD UTILIZADA — Esta wallet ya activó la lámpara física anteriormente.", "#38bdf8");
-      return;
-    }
-    setLampButtonsState(true, "🔓 TIENES 1 OPORTUNIDAD DISPONIBLE — Elige un color para cambiar la lámpara:", "#00ff6e");
-  }
-
-    let lampResetTimer = null;
 
   function restoreLampAmbient() {
     const bar = document.getElementById("switchbot-visual-bar");
@@ -1318,6 +1293,52 @@
     bar.classList.remove("manual-mode");
     bar.style.background = "";
     bar.style.boxShadow = "";
+  }
+
+  function setLampButtonsState(enabled, messageText, colorHex, usedSet) {
+    const msg = document.getElementById("lamp-lock-msg");
+    if (msg) {
+      msg.style.color = colorHex || (enabled ? "#00ff6e" : "#fbbf24");
+      msg.textContent = messageText;
+    }
+    document.querySelectorAll(".swatch-btn").forEach(btn => {
+      const c = btn.getAttribute("data-color");
+      const alreadyUsed = usedSet && usedSet.has(c);
+      if (enabled && !alreadyUsed) {
+        btn.classList.add("unlocked");
+        btn.title = "Probar este color en la lámpara";
+      } else {
+        btn.classList.remove("unlocked");
+        if (alreadyUsed) btn.title = "Color ya probado por esta wallet";
+      }
+    });
+  }
+  function evaluateLampPermission(walletAddr) {
+    if (!walletAddr) {
+      setLampButtonsState(false, "🔒 Conecta tu wallet en el Módulo 1 o firma el Muro Web3 para probar los 6 colores.", "#fbbf24");
+      return;
+    }
+    const clean = walletAddr.toLowerCase();
+
+    if (clean === OWNER_WALLET) {
+      setLampButtonsState(true, "👑 MODO ADMINISTRADOR ACTIVO — Control ilimitado de los 6 colores:", "#00ff6e");
+      return;
+    }
+    if (!signedAddressesCache.has(clean)) {
+      setLampButtonsState(false, "🔒 Wallet conectada sin firma. Firma el Muro Web3 (Módulo 8) para desbloquear los 6 colores.", "#fbbf24");
+      return;
+    }
+
+    const usedSet = getUsedColorsSet(clean);
+    const totalBtns = document.querySelectorAll(".swatch-btn").length || 6;
+    const remaining = Math.max(0, totalBtns - usedSet.size);
+
+    if (remaining === 0) {
+      setLampButtonsState(false, "✅ EXPERIENCIA COMPLETADA — Ya probaste los 6 colores de la lámpara con esta wallet.", "#38bdf8", usedSet);
+      return;
+    }
+
+    setLampButtonsState(true, `🔓 TE QUEDAN ${remaining} DE ${totalBtns} COLORES POR PROBAR — Toca un botón disponible:`, "#00ff6e", usedSet);
   }
 
   function bindLampButtonsOnce() {
@@ -1329,13 +1350,15 @@
         const activeAddr = (typeof m1ConnectedAccount === "string" && m1ConnectedAccount) ? m1ConnectedAccount.toLowerCase() : null;
         if (!activeAddr) return;
 
+        const color = this.getAttribute("data-color");
         const isAdminWallet = activeAddr === OWNER_WALLET;
-        if (!isAdminWallet && (!signedAddressesCache.has(activeAddr) || hasUsedLamp(activeAddr))) {
+        const usedSet = getUsedColorsSet(activeAddr);
+
+        if (!isAdminWallet && (!signedAddressesCache.has(activeAddr) || usedSet.has(color))) {
           evaluateLampPermission(activeAddr);
           return;
         }
 
-        const color = this.getAttribute("data-color");
         const bar = document.getElementById("switchbot-visual-bar");
         if (lampResetTimer) clearTimeout(lampResetTimer);
 
@@ -1347,7 +1370,6 @@
             bar.style.background = color;
             bar.style.boxShadow = `0 0 24px ${color}, 0 0 54px ${color}`;
 
-            // Vuelve automáticamente al destello morado <-> verde neón tras 6 segundos
             lampResetTimer = setTimeout(() => {
               restoreLampAmbient();
             }, 6000);
@@ -1355,8 +1377,8 @@
         }
 
         if (!isAdminWallet) {
-          markLampUsed(activeAddr);
-          setLampButtonsState(false, "✅ ¡LISTO! La lámpara mostró tu color y volverá a su ciclo ambiental.", "#00f0ff");
+          markColorUsed(activeAddr, color);
+          evaluateLampPermission(activeAddr);
         }
       });
     });
