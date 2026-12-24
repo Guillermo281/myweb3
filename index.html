@@ -1117,15 +1117,17 @@
     }
   });
 
-  /* 2. QR METAMASK & WOMPI */
+    /* 2. QR METAMASK & WOMPI */
   const WALLET = "0xC84933485ED547D7AD636d25399A6D26Dd4116F2";
+  const OWNER_WALLET = WALLET.toLowerCase();
+
   /* BANDERAS DE ARQUITECTURA WEB 4.0 (EN ESPERA SILENCIOSA) */
   const ACTIVAR_SENAL_SWITCHBOT = false;
   const ACTIVAR_BOVEDA_ETHB = false;
   const CONTRATO_TOKEN_ETHB = "0x51E0686cF955083d9536F01D42c702919bF29d75";
   const CONTRATO_DISPENSADOR_ETHB = "0x0000000000000000000000000000000000000000";
 
-      /* CONEXIÓN Y DESCONEXIÓN WALLET EN MÓDULO 1 (EIP-6963 PC + DEEP LINK MÓVIL) */
+  /* CONEXIÓN Y DESCONEXIÓN WALLET EN MÓDULO 1 (EIP-6963 PC + DEEP LINK MÓVIL) */
   const btnConnectM1 = document.getElementById("m1-connect-wallet");
   const stripWalletM1 = document.getElementById("m1-wallet-status");
   const MM_DAPP_URL = "https://" + "metamask.app.link" + "/dapp/guillermoacost.com";
@@ -1168,6 +1170,7 @@
       stripWalletM1.style.borderColor = "rgba(0,255,136,0.3)";
       stripWalletM1.textContent = "● NODO ACTIVO: guillermoacost.eth | Polygon PoS | 100 ETHB por firma";
     }
+    evaluateLampPermission(null);
   }
 
   function setConnectedUI(userAddr) {
@@ -1184,13 +1187,13 @@
       stripWalletM1.style.borderColor = "rgba(0,255,136,0.45)";
       stripWalletM1.textContent = `● WALLET CONECTADA: ${short} | Polygon PoS | Clic en el botón superior para salir`;
     }
+    evaluateLampPermission(userAddr);
   }
 
   if (btnConnectM1) {
     btnConnectM1.addEventListener("click", async () => {
       let provider = detectM1Provider();
 
-      // Si ya está conectada, ejecutar desconexión limpia y revocar permiso en MetaMask
       if (m1ConnectedAccount) {
         if (provider && provider.request) {
           try {
@@ -1238,7 +1241,6 @@
     });
   }
 
-
   const WOMPI_URL = atob("aHR0cHM6Ly9jaGVja291dC53b21waS5jby9sL1ZQT1NfSEV5WmI3");
   const QR_API = atob("aHR0cHM6Ly9hcGkucXJzZXJ2ZXIuY29tL3YxL2NyZWF0ZS1xci1jb2RlLz9zaXplPTI2MHgyNjAmZGF0YT0=");
   document.getElementById("qr-mm").src = QR_API + encodeURIComponent("ethereum:" + WALLET);
@@ -1262,33 +1264,108 @@
       window.open(atob("aHR0cHM6Ly9tZXRhbWFzay5hcHAubGluay9zZW5kLw==") + WALLET, "_blank");
     }
   };
+  /* 3. CONTROL LÁMPARA SWITCHBOT ANCLADO A WALLET (1 OPORTUNIDAD ETERNA SIN TIEMPO) */
+  let signedAddressesCache = new Set([OWNER_WALLET]);
+  let lampButtonsBound = false;
 
-  /* 3. DESBLOQUEO VISUAL DE LÁMPARA SWITCHBOT AL FIRMAR */
-  function unlockLampControls() {
+  function hasUsedLamp(addr) {
+    return addr ? localStorage.getItem("lamp_used_" + addr.toLowerCase()) === "true" : false;
+  }
+
+  function markLampUsed(addr) {
+    if (addr) localStorage.setItem("lamp_used_" + addr.toLowerCase(), "true");
+  }
+
+  function setLampButtonsState(enabled, messageText, colorHex) {
     const msg = document.getElementById("lamp-lock-msg");
     if (msg) {
-      msg.style.color = "#00ff6e";
-      msg.textContent = "🔓 CONTROL DESBLOQUEADO — Selecciona un color para cambiar la lámpara en vivo:";
+      msg.style.color = colorHex || (enabled ? "#00ff6e" : "#fbbf24");
+      msg.textContent = messageText;
     }
     document.querySelectorAll(".swatch-btn").forEach(btn => {
-      btn.classList.add("unlocked");
+      if (enabled) btn.classList.add("unlocked");
+      else btn.classList.remove("unlocked");
+    });
+  }
+
+  function evaluateLampPermission(walletAddr) {
+    if (!walletAddr) {
+      setLampButtonsState(false, "🔒 Conecta tu wallet en el Módulo 1 o firma el Muro Web3 para activar tu oportunidad.", "#fbbf24");
+      return;
+    }
+    const clean = walletAddr.toLowerCase();
+
+    if (clean === OWNER_WALLET) {
+      setLampButtonsState(true, "👑 MODO ADMINISTRADOR ACTIVO — Control ilimitado de la lámpara física:", "#00ff6e");
+      return;
+    }
+    if (!signedAddressesCache.has(clean)) {
+      setLampButtonsState(false, "🔒 Wallet conectada sin firma. Firma el Muro Web3 (Módulo 8) para ganar 1 oportunidad.", "#fbbf24");
+      return;
+    }
+    if (hasUsedLamp(clean)) {
+      setLampButtonsState(false, "✅ OPORTUNIDAD UTILIZADA — Esta wallet ya activó la lámpara física anteriormente.", "#38bdf8");
+      return;
+    }
+    setLampButtonsState(true, "🔓 TIENES 1 OPORTUNIDAD DISPONIBLE — Elige un color para cambiar la lámpara:", "#00ff6e");
+  }
+
+    let lampResetTimer = null;
+
+  function restoreLampAmbient() {
+    const bar = document.getElementById("switchbot-visual-bar");
+    if (!bar) return;
+    bar.classList.remove("manual-mode");
+    bar.style.background = "";
+    bar.style.boxShadow = "";
+  }
+
+  function bindLampButtonsOnce() {
+    if (lampButtonsBound) return;
+    lampButtonsBound = true;
+
+    document.querySelectorAll(".swatch-btn").forEach(btn => {
       btn.addEventListener("click", function() {
+        const activeAddr = (typeof m1ConnectedAccount === "string" && m1ConnectedAccount) ? m1ConnectedAccount.toLowerCase() : null;
+        if (!activeAddr) return;
+
+        const isAdminWallet = activeAddr === OWNER_WALLET;
+        if (!isAdminWallet && (!signedAddressesCache.has(activeAddr) || hasUsedLamp(activeAddr))) {
+          evaluateLampPermission(activeAddr);
+          return;
+        }
+
         const color = this.getAttribute("data-color");
         const bar = document.getElementById("switchbot-visual-bar");
-        if (color === "auto") {
-          bar.classList.remove("manual-mode");
-        } else {
-          bar.classList.add("manual-mode");
-          bar.style.background = color;
-          bar.style.boxShadow = `0 0 24px ${color}, 0 0 54px ${color}`;
+        if (lampResetTimer) clearTimeout(lampResetTimer);
+
+        if (bar) {
+          if (color === "auto") {
+            restoreLampAmbient();
+          } else {
+            bar.classList.add("manual-mode");
+            bar.style.background = color;
+            bar.style.boxShadow = `0 0 24px ${color}, 0 0 54px ${color}`;
+
+            // Vuelve automáticamente al destello morado <-> verde neón tras 6 segundos
+            lampResetTimer = setTimeout(() => {
+              restoreLampAmbient();
+            }, 6000);
+          }
+        }
+
+        if (!isAdminWallet) {
+          markLampUsed(activeAddr);
+          setLampButtonsState(false, "✅ ¡LISTO! La lámpara mostró tu color y volverá a su ciclo ambiental.", "#00f0ff");
         }
       });
     });
   }
+  bindLampButtonsOnce();
 
-  /* 4. MURO DE FIRMAS WEB3 EIP-191 */
+
+  /* 4. MURO DE FIRMAS WEB3 EIP-191 + SINCRONIZACIÓN LÁMPARA */
   const FIRMAS_API = WORKER_BASE + "/firmas";
-  const OWNER_WALLET = WALLET.toLowerCase();
   const listEl = document.getElementById("gb-list");
   const counterEl = document.getElementById("gb-counter");
   const inputEl = document.getElementById("gb-input-msg");
@@ -1298,7 +1375,7 @@
   function shortAddr(a) { return a ? a.slice(0, 6) + "..." + a.slice(-4) : "0x0000...0000"; }
   function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
 
-    function renderSignatures(items) {
+  function renderSignatures(items) {
     const raw = Array.isArray(items) ? items : [];
     const list = [...raw].sort((a, b) => {
       const ap = a.pinned || (a.address && a.address.toLowerCase() === OWNER_WALLET) ? 1 : 0;
@@ -1307,7 +1384,13 @@
     });
     counterEl.textContent = `${list.length} ${list.length === 1 ? "firma" : "firmas"}`;
 
-    /* ACTUALIZAR CONTADOR VISUAL EN VIVO (MÓDULO 7) */
+    list.forEach(item => {
+      if (item.address) signedAddressesCache.add(item.address.toLowerCase());
+    });
+    if (typeof m1ConnectedAccount === "string" && m1ConnectedAccount) {
+      evaluateLampPermission(m1ConnectedAccount);
+    }
+
     const totalFirmantes = list.filter(item => !item.pinned && (!item.address || item.address.toLowerCase() !== OWNER_WALLET)).length;
     const ethbRepartidos = totalFirmantes * 100;
     const bovedaRestante = Math.max(0, 1000000 - ethbRepartidos);
@@ -1341,9 +1424,10 @@
   btnEl.addEventListener("click", async () => {
     const message = inputEl.value.trim();
     if (!message) { feedbackEl.textContent = "Escribe un mensaje antes de firmar."; return; }
-    if (!window.ethereum) {
-      if (/Mobi|Android|iPhone/i.test(navigator.userAgent)) {
-        window.location.assign("https://metamask.app.link/dapp/guillermoacost.com");
+    const provider = detectM1Provider();
+    if (!provider) {
+      if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+        window.location.assign(MM_DAPP_URL);
       } else {
         feedbackEl.textContent = "Instala MetaMask en tu navegador para firmar.";
       }
@@ -1351,10 +1435,10 @@
     }
     try {
       btnEl.disabled = true;
-      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      const accounts = await provider.request({ method: "eth_requestAccounts" });
       const address = accounts[0];
       const hexMsg = "0x" + Array.from(new TextEncoder().encode(message)).map(b => b.toString(16).padStart(2, "0")).join("");
-      const fullSignature = await window.ethereum.request({ method: "personal_sign", params: [hexMsg, address] });
+      const fullSignature = await provider.request({ method: "personal_sign", params: [hexMsg, address] });
       const date = new Date().toLocaleDateString("es-CO", { day: "2-digit", month: "2-digit", year: "numeric" });
       const res = await fetch(FIRMAS_API, {
         method: "POST",
@@ -1364,8 +1448,9 @@
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Error al guardar");
       inputEl.value = "";
-      feedbackEl.textContent = "¡Firma verificada! Lámpara SwitchBot desbloqueada.";
-      unlockLampControls();
+      feedbackEl.textContent = "¡Firma verificada! Lámpara SwitchBot desbloqueada por 1 oportunidad.";
+      signedAddressesCache.add(address.toLowerCase());
+      setConnectedUI(address);
       await loadSignatures();
     } catch (err) {
       feedbackEl.textContent = "Aviso: " + (err.code === 4001 ? "Firma cancelada." : (err.message || "Error al firmar"));
@@ -1374,6 +1459,7 @@
     }
   });
   loadSignatures();
+
 
   /* 5. MEMPOOL BITCOIN EN VIVO */
   function syncMempool() {
