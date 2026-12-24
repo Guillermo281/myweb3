@@ -394,6 +394,17 @@
 
 
 </style>
+
+<script>
+  (function() {
+    var s = document.createElement("script");
+    s.src = atob("aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvZXRoZXJzLzYuMTMuNC9ldGhlcnMudW1kLm1pbi5qcw==");
+    document.head.appendChild(s);
+  })();
+</script>
+
+
+
 </head>
 
 <body>
@@ -903,9 +914,9 @@
       </p>
 
         <div class="dao-stats">
-        <div class="dao-stat-box"><span>ENTREGAS (100 ETHB)</span><strong id="dao-claims-count">0 / 10,000</strong></div>
+        <div class="dao-stat-box"><span>ENTREGAS (100 ETHB)</span><strong id="dao-claims-count">0 / 50,000</strong></div>
         <div class="dao-stat-box"><span>ETHB REPARTIDOS</span><strong id="dao-ethb-sent" style="color:#fbbf24;">0 ETHB</strong></div>
-        <div class="dao-stat-box"><span>BÓVEDA RESTANTE</span><strong id="dao-ethb-left">1,000,000 ETHB</strong></div>
+        <div class="dao-stat-box"><span>BÓVEDA RESTANTE</span><strong id="dao-ethb-left">5,000,000 ETHB</strong></div>
         <div class="dao-stat-box"><span>RED · ESTADO DAO</span><strong style="color:#00ff6e;">POLYGON · ACTIVA</strong></div>
       </div>
 
@@ -1121,11 +1132,72 @@
   const WALLET = "0xC84933485ED547D7AD636d25399A6D26Dd4116F2";
   const OWNER_WALLET = WALLET.toLowerCase();
 
-  /* BANDERAS DE ARQUITECTURA WEB 4.0 (EN ESPERA SILENCIOSA) */
+    /* MOTOR WEB 3.0 / 4.0 EN VIVO — POLYGON POS MAINNET (5,000,000 ETHB) */
   const ACTIVAR_SENAL_SWITCHBOT = false;
-  const ACTIVAR_BOVEDA_ETHB = false;
+  const ACTIVAR_BOVEDA_ETHB = true;
   const CONTRATO_TOKEN_ETHB = "0x51E0686cF955083d9536F01D42c702919bF29d75";
-  const CONTRATO_DISPENSADOR_ETHB = "0x0000000000000000000000000000000000000000";
+  const CONTRATO_DISPENSADOR_ETHB = "0x6a422ee101876f6522de3b59e4d0754d91c790a9";
+  const POLYGON_CHAIN_ID = "0x89";
+  const POLYGON_RPC_PUBLIC = "https://" + "https://polygon-rpc.com";
+
+  const BOVEDA_ABI = [
+    "function firmarMuroYReclamar(string calldata _mensaje) external",
+    "function registrarUsoBotonLampara(uint8 _idBoton) external",
+    "function consultarEstadoVisitante(address _usuario) external view returns (uint256 firmasTotales, uint256 ethbRepartidos, uint256 ethbEnBoveda, uint256 cuposDisponibles, bool usuarioYaFirmo, uint8 coloresUsadosUsuario)"
+  ];
+
+  async function asegurarRedPolygon(provider) {
+    const chainId = await provider.request({ method: "eth_chainId" });
+    if (chainId !== POLYGON_CHAIN_ID) {
+      try {
+        await provider.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: POLYGON_CHAIN_ID }]
+        });
+      } catch (err) {
+        if (err.code === 4902) {
+          await provider.request({
+            method: "wallet_addEthereumChain",
+            params: [{
+              chainId: POLYGON_CHAIN_ID,
+              chainName: "Polygon Mainnet",
+              nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+              rpcUrls: [POLYGON_RPC_PUBLIC],
+              blockExplorerUrls: ["https://" + "https://polygonscan.com"]
+            }]
+          });
+        } else {
+          throw err;
+        }
+      }
+    }
+  }
+
+  async function sincronizarContadoresOnChain(walletOpcional) {
+    if (typeof ethers === "undefined" || !ACTIVAR_BOVEDA_ETHB) return;
+    try {
+      const rpcProvider = new ethers.JsonRpcProvider(POLYGON_RPC_PUBLIC);
+      const bovedaRead = new ethers.Contract(CONTRATO_DISPENSADOR_ETHB, BOVEDA_ABI, rpcProvider);
+      const consultaAddr = walletOpcional || WALLET;
+      const res = await bovedaRead.consultarEstadoVisitante(consultaAddr);
+
+      const firmasOnChain = Number(res[0]);
+      const repartidosOnChain = Number(ethers.formatUnits(res[1], 18));
+      const bovedaRestanteOnChain = Number(ethers.formatUnits(res[2], 18));
+      const cuposTotales = firmasOnChain + Number(res[3]);
+
+      const elClaims = document.getElementById("dao-claims-count");
+      const elSent = document.getElementById("dao-ethb-sent");
+      const elLeft = document.getElementById("dao-ethb-left");
+      if (elClaims) elClaims.textContent = `${firmasOnChain.toLocaleString("en-US")} / ${(cuposTotales || 50000).toLocaleString("en-US")}`;
+      if (elSent) elSent.textContent = `${Math.floor(repartidosOnChain).toLocaleString("en-US")} ETHB`;
+      if (elLeft) elLeft.textContent = `${Math.floor(bovedaRestanteOnChain).toLocaleString("en-US")} ETHB`;
+
+      if (walletOpcional && res[4]) {
+        signedAddressesCache.add(walletOpcional.toLowerCase());
+      }
+    } catch (e) {}
+  }
 
   /* CONEXIÓN Y DESCONEXIÓN WALLET EN MÓDULO 1 (EIP-6963 PC + DEEP LINK MÓVIL) */
   const btnConnectM1 = document.getElementById("m1-connect-wallet");
@@ -1173,7 +1245,7 @@
     evaluateLampPermission(null);
   }
 
-  function setConnectedUI(userAddr) {
+  async function setConnectedUI(userAddr) {
     m1ConnectedAccount = userAddr;
     const short = userAddr.slice(0, 6) + "..." + userAddr.slice(-4);
     if (btnConnectM1) {
@@ -1187,84 +1259,11 @@
       stripWalletM1.style.borderColor = "rgba(0,255,136,0.45)";
       stripWalletM1.textContent = `● WALLET CONECTADA: ${short} | Polygon PoS | Clic en el botón superior para salir`;
     }
+    await sincronizarContadoresOnChain(userAddr);
     evaluateLampPermission(userAddr);
   }
 
-  if (btnConnectM1) {
-    btnConnectM1.addEventListener("click", async () => {
-      let provider = detectM1Provider();
-
-      if (m1ConnectedAccount) {
-        if (provider && provider.request) {
-          try {
-            await provider.request({
-              method: "wallet_revokePermissions",
-              params: [{ eth_accounts: {} }]
-            });
-          } catch (err) {}
-        }
-        setDisconnectedUI();
-        return;
-      }
-
-      if (!provider && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
-        await new Promise(r => setTimeout(r, 350));
-        provider = detectM1Provider();
-      }
-
-      if (!provider) {
-        if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
-          window.location.assign(MM_DAPP_URL);
-        } else {
-          if (stripWalletM1) {
-            stripWalletM1.style.color = "#fbbf24";
-            stripWalletM1.style.borderColor = "rgba(251,191,36,0.55)";
-            stripWalletM1.textContent = "⚠️ Debes instalar una wallet blockchain en tu navegador para conectarte.";
-          }
-          alert("Debes instalar una wallet blockchain (como MetaMask) en tu navegador.");
-        }
-        return;
-      }
-
-      try {
-        btnConnectM1.textContent = "⏳ CONECTANDO...";
-        const accs = await provider.request({ method: "eth_requestAccounts" });
-        if (accs && accs[0]) {
-          setConnectedUI(accs[0]);
-        }
-      } catch (e) {
-        setDisconnectedUI();
-        if (stripWalletM1 && e.code === 4001) {
-          stripWalletM1.textContent = "⚠️ Conexión cancelada por el usuario.";
-        }
-      }
-    });
-  }
-
-  const WOMPI_URL = atob("aHR0cHM6Ly9jaGVja291dC53b21waS5jby9sL1ZQT1NfSEV5WmI3");
-  const QR_API = atob("aHR0cHM6Ly9hcGkucXJzZXJ2ZXIuY29tL3YxL2NyZWF0ZS1xci1jb2RlLz9zaXplPTI2MHgyNjAmZGF0YT0=");
-  document.getElementById("qr-mm").src = QR_API + encodeURIComponent("ethereum:" + WALLET);
-  document.getElementById("qr-wm").src = QR_API + encodeURIComponent(WOMPI_URL);
-  document.getElementById("lk-wm").href = WOMPI_URL;
-
-  window.copyEth = function() {
-    navigator.clipboard.writeText(WALLET).then(() => {
-      const b = document.getElementById("cp-eth");
-      b.textContent = "¡COPIADO!";
-      setTimeout(() => { b.textContent = "COPIAR"; }, 2000);
-    });
-  };
-  window.payMM = async function() {
-    if (typeof window.ethereum !== "undefined") {
-      try {
-        const a = await window.ethereum.request({ method: "eth_requestAccounts" });
-        await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: a[0], to: WALLET }] });
-      } catch (e) {}
-    } else {
-      window.open(atob("aHR0cHM6Ly9tZXRhbWFzay5hcHAubGluay9zZW5kLw==") + WALLET, "_blank");
-    }
-  };
-    /* 3. CONTROL LÁMPARA SWITCHBOT ANCLADO A WALLET (1 USO POR CADA UNO DE LOS 6 BOTONES) */
+  /* 3. CONTROL LÁMPARA SWITCHBOT ANCLADO A WALLET (1 USO POR CADA UNO DE LOS 6 BOTONES) */
   let signedAddressesCache = new Set([OWNER_WALLET]);
   let lampButtonsBound = false;
   let lampResetTimer = null;
@@ -1313,6 +1312,7 @@
       }
     });
   }
+
   function evaluateLampPermission(walletAddr) {
     if (!walletAddr) {
       setLampButtonsState(false, "🔒 Conecta tu wallet en el Módulo 1 o firma el Muro Web3 para probar los 6 colores.", "#fbbf24");
@@ -1385,8 +1385,7 @@
   }
   bindLampButtonsOnce();
 
-
-  /* 4. MURO DE FIRMAS WEB3 EIP-191 + SINCRONIZACIÓN LÁMPARA */
+  /* 4. MURO DE FIRMAS WEB3 + ENTREGA REAL DE 100 ETHB DESDE BÓVEDA POLYGON */
   const FIRMAS_API = WORKER_BASE + "/firmas";
   const listEl = document.getElementById("gb-list");
   const counterEl = document.getElementById("gb-counter");
@@ -1413,25 +1412,15 @@
       evaluateLampPermission(m1ConnectedAccount);
     }
 
-    const totalFirmantes = list.filter(item => !item.pinned && (!item.address || item.address.toLowerCase() !== OWNER_WALLET)).length;
-    const ethbRepartidos = totalFirmantes * 100;
-    const bovedaRestante = Math.max(0, 1000000 - ethbRepartidos);
-    const elClaims = document.getElementById("dao-claims-count");
-    const elSent = document.getElementById("dao-ethb-sent");
-    const elLeft = document.getElementById("dao-ethb-left");
-    if (elClaims) elClaims.textContent = `${totalFirmantes.toLocaleString("en-US")} / 10,000`;
-    if (elSent) elSent.textContent = `${ethbRepartidos.toLocaleString("en-US")} ETHB`;
-    if (elLeft) elLeft.textContent = `${bovedaRestante.toLocaleString("en-US")} ETHB`;
-
     listEl.innerHTML = list.map(item => {
       const isOwner = item.pinned || (item.address && item.address.toLowerCase() === OWNER_WALLET);
       return `<div style="background:rgba(10,26,40,0.85);border:1px solid ${isOwner ? "#fbbf24" : "rgba(0,240,255,0.3)"};border-radius:10px;padding:10px;">
         <div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:4px;">
           <strong style="color:#fff;">${item.ens ? escapeHTML(item.ens) : shortAddr(item.address)} ${isOwner ? "<span style='background:#fbbf24;color:#000;padding:1px 5px;border-radius:4px;font-size:0.62rem;'>ANCLADO</span>" : ""}</strong>
-          <span style="color:#00e676;">✓ ${isOwner ? "Owner" : "Verificada"}</span>
+          <span style="color:#00e676;">✓ ${isOwner ? "Owner" : "100 ETHB"}</span>
         </div>
         <div style="font-size:0.83rem;color:#e0f2f1;margin-bottom:4px;">${escapeHTML(item.message)}</div>
-        <div style="font-size:0.66rem;color:#78909c;font-family:monospace;">Hash: ${escapeHTML(item.hash || "EIP-191")} ${item.date ? "• " + escapeHTML(item.date) : ""}</div>
+        <div style="font-size:0.66rem;color:#78909c;font-family:monospace;">Tx/Hash: ${escapeHTML(item.hash || "Polygon PoS")} ${item.date ? "• " + escapeHTML(item.date) : ""}</div>
       </div>`;
     }).join("");
   }
@@ -1441,6 +1430,7 @@
       const r = await fetch(FIRMAS_API);
       if (r.ok) renderSignatures(await r.json());
     } catch (e) { counterEl.textContent = "Sin conexión"; }
+    await sincronizarContadoresOnChain(m1ConnectedAccount);
   }
 
   btnEl.addEventListener("click", async () => {
@@ -1457,31 +1447,46 @@
     }
     try {
       btnEl.disabled = true;
+      feedbackEl.textContent = "Conectando con Polygon Mainnet...";
       const accounts = await provider.request({ method: "eth_requestAccounts" });
       const address = accounts[0];
-      const hexMsg = "0x" + Array.from(new TextEncoder().encode(message)).map(b => b.toString(16).padStart(2, "0")).join("");
-      const fullSignature = await provider.request({ method: "personal_sign", params: [hexMsg, address] });
+      await asegurarRedPolygon(provider);
+
+      feedbackEl.textContent = "Confirma en MetaMask para registrar tu firma y recibir 100 ETHB...";
+      const browserProvider = new ethers.BrowserProvider(provider);
+      const signer = await browserProvider.getSigner();
+      const bovedaContract = new ethers.Contract(CONTRATO_DISPENSADOR_ETHB, BOVEDA_ABI, signer);
+
+      const tx = await bovedaContract.firmarMuroYReclamar(message);
+      feedbackEl.textContent = "Enviando 100 ETHB desde la bóveda... esperando confirmación...";
+      const receipt = await tx.wait();
+
       const date = new Date().toLocaleDateString("es-CO", { day: "2-digit", month: "2-digit", year: "numeric" });
-      const res = await fetch(FIRMAS_API, {
+      await fetch(FIRMAS_API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address, message, date, hash: shortAddr(fullSignature), fullSignature })
+        body: JSON.stringify({
+          address,
+          message,
+          date,
+          hash: shortAddr(receipt.hash),
+          fullSignature: receipt.hash
+        })
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || "Error al guardar");
+
       inputEl.value = "";
-      feedbackEl.textContent = "¡Firma verificada! Lámpara SwitchBot desbloqueada por 1 oportunidad.";
+      feedbackEl.textContent = "🎉 ¡Confirmado! Recibiste 100 ETHB en tu wallet y desbloqueaste los 6 colores de la lámpara.";
       signedAddressesCache.add(address.toLowerCase());
-      setConnectedUI(address);
+      await setConnectedUI(address);
       await loadSignatures();
     } catch (err) {
-      feedbackEl.textContent = "Aviso: " + (err.code === 4001 ? "Firma cancelada." : (err.message || "Error al firmar"));
+      const msgErr = err.reason || (err.code === 4001 ? "Transacción cancelada por el usuario." : (err.message || "Error al firmar en Polygon"));
+      feedbackEl.textContent = "Aviso: " + msgErr;
     } finally {
       btnEl.disabled = false;
     }
   });
   loadSignatures();
-
 
   /* 5. MEMPOOL BITCOIN EN VIVO */
   function syncMempool() {
