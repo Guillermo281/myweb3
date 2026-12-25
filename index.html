@@ -1139,7 +1139,7 @@
   const imgQrWM = document.getElementById("qr-wm");
   const linkWM = document.getElementById("lk-wm");
 
-  if (imgQrMM) imgQrMM.src = QR_API + encodeURIComponent("ethereum:" + WALLET);
+  if (imgQrMM) imgQrMM.src = QR_API + encodeURIComponent(WALLET);
   if (imgQrWM) imgQrWM.src = QR_API + encodeURIComponent(WOMPI_URL);
   if (linkWM) linkWM.href = WOMPI_URL;
 
@@ -1183,7 +1183,13 @@
   const CONTRATO_TOKEN_ETHB = "0x51E0686cF955083d9536F01D42c702919bF29d75";
   const CONTRATO_DISPENSADOR_ETHB = "0x6a422ee101876f6522de3b59e4d0754d91c790a9";
   const POLYGON_CHAIN_ID = "0x89";
-  const POLYGON_RPC_PUBLIC = "https://polygon-rpc.com";
+  const POLYGON_RPC_PUBLIC = "https://polygon-bor-rpc." + "publicnode.com";
+  const BOVEDA_INICIAL_ETHB = 5000000;
+
+  const ERC20_READ_ABI = [
+    "function balanceOf(address owner) view returns (uint256)",
+    "function decimals() view returns (uint8)"
+  ];
 
   const BOVEDA_ABI = [
     "function firmarMuroYReclamar(string calldata _mensaje) external",
@@ -1208,7 +1214,7 @@
               chainName: "Polygon Mainnet",
               nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
               rpcUrls: [POLYGON_RPC_PUBLIC],
-              blockExplorerUrls: ["https://polygonscan.com"]
+              blockExplorerUrls: ["https://" + "polygonscan.com"]
             }]
           });
         } else {
@@ -1222,27 +1228,34 @@
     if (typeof ethers === "undefined" || !ACTIVAR_BOVEDA_ETHB) return;
     try {
       const rpcProvider = new ethers.JsonRpcProvider(POLYGON_RPC_PUBLIC);
-      const bovedaRead = new ethers.Contract(CONTRATO_DISPENSADOR_ETHB, BOVEDA_ABI, rpcProvider);
-      const consultaAddr = walletOpcional || WALLET;
-      const res = await bovedaRead.consultarEstadoVisitante(consultaAddr);
+      const tokenRead = new ethers.Contract(CONTRATO_TOKEN_ETHB, ERC20_READ_ABI, rpcProvider);
 
-      const firmasOnChain = Number(res[0]);
-      const repartidosOnChain = Number(ethers.formatUnits(res[1], 18));
-      const bovedaRestanteOnChain = Number(ethers.formatUnits(res[2], 18));
-      const cuposTotales = firmasOnChain + Number(res[3]);
+      const [rawBalance, decimals] = await Promise.all([
+        tokenRead.balanceOf(CONTRATO_DISPENSADOR_ETHB),
+        tokenRead.decimals()
+      ]);
+
+      const bovedaRestante = Math.floor(Number(ethers.formatUnits(rawBalance, decimals)));
+      const ethbRepartidos = Math.max(0, BOVEDA_INICIAL_ETHB - bovedaRestante);
+      const firmasOnChain = Math.floor(ethbRepartidos / 100);
+      const cuposTotales = Math.floor(BOVEDA_INICIAL_ETHB / 100);
 
       const elClaims = document.getElementById("dao-claims-count");
       const elSent = document.getElementById("dao-ethb-sent");
       const elLeft = document.getElementById("dao-ethb-left");
-      if (elClaims) elClaims.textContent = `${firmasOnChain.toLocaleString("en-US")} / ${(cuposTotales || 50000).toLocaleString("en-US")}`;
-      if (elSent) elSent.textContent = `${Math.floor(repartidosOnChain).toLocaleString("en-US")} ETHB`;
-      if (elLeft) elLeft.textContent = `${Math.floor(bovedaRestanteOnChain).toLocaleString("en-US")} ETHB`;
+      if (elClaims) elClaims.textContent = `${firmasOnChain.toLocaleString("en-US")} / ${cuposTotales.toLocaleString("en-US")}`;
+      if (elSent) elSent.textContent = `${ethbRepartidos.toLocaleString("en-US")} ETHB`;
+      if (elLeft) elLeft.textContent = `${bovedaRestante.toLocaleString("en-US")} ETHB`;
 
-      if (walletOpcional && res[4]) {
-        signedAddressesCache.add(walletOpcional.toLowerCase());
+      if (walletOpcional) {
+        try {
+          const bovedaRead = new ethers.Contract(CONTRATO_DISPENSADOR_ETHB, BOVEDA_ABI, rpcProvider);
+          const res = await bovedaRead.consultarEstadoVisitante(walletOpcional);
+          if (res && res[4]) signedAddressesCache.add(walletOpcional.toLowerCase());
+        } catch (errUser) {}
       }
     } catch (e) {
-      console.error("Error leyendo contrato Polygon:", e);
+      console.error("Error leyendo balance ETHB en Polygon:", e);
     }
   }
 
