@@ -8,6 +8,7 @@
   <meta name="description" content="Únete a nuestra DAO WEB3 Ethereum Bogotá. Tecnología Web3 con miras a Web 4.0: Blockchain, IA, IoT y DAOs." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://guillermoacost.com/" />
+  <link rel="canonical" href="https://guillermoacost.com" />
   <meta property="og:site_name" content="Guillermo Acosta • Web3 Office" />
   <meta property="og:title" content="Asesorías y Servicios Blockchain - Guillermo Acosta" />
   <meta property="og:description" content="Únete a nuestra DAO WEB3 Ethereum Bogotá. Tecnología Web3 con miras a Web 4.0." />
@@ -1131,6 +1132,50 @@
     /* 2. QR METAMASK & WOMPI */
   const WALLET = "0xC84933485ED547D7AD636d25399A6D26Dd4116F2";
   const OWNER_WALLET = WALLET.toLowerCase();
+  const WOMPI_URL = "https://checkout.wompi.co/l/VPOS_HEyZb7";
+  const QR_API = atob("aHR0cHM6Ly9hcGkucXJzZXJ2ZXIuY29tL3YxL2NyZWF0ZS1xci1jb2RlLz9zaXplPTI0MHgyNDAmbWFyZ2luPTYmZGF0YT0=");
+
+  const imgQrMM = document.getElementById("qr-mm");
+  const imgQrWM = document.getElementById("qr-wm");
+  const linkWM = document.getElementById("lk-wm");
+
+  if (imgQrMM) imgQrMM.src = QR_API + encodeURIComponent("ethereum:" + WALLET);
+  if (imgQrWM) imgQrWM.src = QR_API + encodeURIComponent(WOMPI_URL);
+  if (linkWM) linkWM.href = WOMPI_URL;
+
+  window.copyEth = function() {
+    navigator.clipboard.writeText(WALLET).then(() => {
+      const btn = document.getElementById("cp-eth");
+      if (btn) {
+        const old = btn.textContent;
+        btn.textContent = "✓ COPIADO";
+        setTimeout(() => { btn.textContent = old; }, 2000);
+      }
+    }).catch(() => {});
+  };
+
+  window.payMM = async function() {
+    const provider = detectM1Provider();
+    if (!provider) {
+      if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+        window.location.assign(MM_DAPP_URL);
+      } else {
+        alert("MetaMask no detectado. Puedes escanear el código QR con tu celular o copiar la dirección: " + WALLET);
+      }
+      return;
+    }
+    try {
+      const accounts = await provider.request({ method: "eth_requestAccounts" });
+      await provider.request({
+        method: "eth_sendTransaction",
+        params: [{
+          from: accounts[0],
+          to: WALLET,
+          value: "0x2386F26FC10000"
+        }]
+      });
+    } catch (e) {}
+  };
 
     /* MOTOR WEB 3.0 / 4.0 EN VIVO — POLYGON POS MAINNET (5,000,000 ETHB) */
   const ACTIVAR_SENAL_SWITCHBOT = false;
@@ -1138,7 +1183,7 @@
   const CONTRATO_TOKEN_ETHB = "0x51E0686cF955083d9536F01D42c702919bF29d75";
   const CONTRATO_DISPENSADOR_ETHB = "0x6a422ee101876f6522de3b59e4d0754d91c790a9";
   const POLYGON_CHAIN_ID = "0x89";
-  const POLYGON_RPC_PUBLIC = "https://" + "https://polygon-rpc.com";
+  const POLYGON_RPC_PUBLIC = "https://polygon-rpc.com";
 
   const BOVEDA_ABI = [
     "function firmarMuroYReclamar(string calldata _mensaje) external",
@@ -1163,7 +1208,7 @@
               chainName: "Polygon Mainnet",
               nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
               rpcUrls: [POLYGON_RPC_PUBLIC],
-              blockExplorerUrls: ["https://" + "https://polygonscan.com"]
+              blockExplorerUrls: ["https://polygonscan.com"]
             }]
           });
         } else {
@@ -1196,13 +1241,15 @@
       if (walletOpcional && res[4]) {
         signedAddressesCache.add(walletOpcional.toLowerCase());
       }
-    } catch (e) {}
+    } catch (e) {
+      console.error("Error leyendo contrato Polygon:", e);
+    }
   }
 
   /* CONEXIÓN Y DESCONEXIÓN WALLET EN MÓDULO 1 (EIP-6963 PC + DEEP LINK MÓVIL) */
   const btnConnectM1 = document.getElementById("m1-connect-wallet");
   const stripWalletM1 = document.getElementById("m1-wallet-status");
-  const MM_DAPP_URL = "https://" + "metamask.app.link" + "/dapp/guillermoacost.com";
+    const MM_DAPP_URL = "https://" + "metamask.app.link/dapp/guillermoacost.com";
   let m1Eip6963Provider = null;
   let m1ConnectedAccount = null;
 
@@ -1242,27 +1289,82 @@
       stripWalletM1.style.borderColor = "rgba(0,255,136,0.3)";
       stripWalletM1.textContent = "● NODO ACTIVO: guillermoacost.eth | Polygon PoS | 100 ETHB por firma";
     }
-    evaluateLampPermission(null);
+    if (typeof evaluateLampPermission === "function") evaluateLampPermission(null);
   }
 
   async function setConnectedUI(userAddr) {
     m1ConnectedAccount = userAddr;
     const short = userAddr.slice(0, 6) + "..." + userAddr.slice(-4);
+    const isOwner = userAddr.toLowerCase() === OWNER_WALLET;
     if (btnConnectM1) {
-      btnConnectM1.textContent = `🟢 ${short} · DESCONECTAR`;
-      btnConnectM1.style.background = "linear-gradient(90deg,#064e3b,#047857)";
-      btnConnectM1.style.color = "#ecfdf5";
-      btnConnectM1.title = "Clic para desconectar tu wallet";
+      btnConnectM1.textContent = isOwner ? `👑 ${short}` : `🟢 ${short}`;
+      btnConnectM1.style.background = isOwner
+        ? "linear-gradient(90deg,#d97706,#fbbf24)"
+        : "linear-gradient(90deg,#059669,#00ff6e)";
+      btnConnectM1.style.color = "#020617";
+      btnConnectM1.title = "Clic para desconectar wallet";
     }
     if (stripWalletM1) {
-      stripWalletM1.style.color = "#00ff88";
-      stripWalletM1.style.borderColor = "rgba(0,255,136,0.45)";
-      stripWalletM1.textContent = `● WALLET CONECTADA: ${short} | Polygon PoS | Clic en el botón superior para salir`;
+      stripWalletM1.style.color = isOwner ? "#fbbf24" : "#00f0ff";
+      stripWalletM1.style.borderColor = isOwner ? "rgba(251,191,36,0.45)" : "rgba(0,240,255,0.45)";
+      stripWalletM1.textContent = isOwner
+        ? `👑 WALLET ADMIN CONECTADA: ${userAddr} | Polygon PoS`
+        : `● WALLET CONECTADA: ${short} | Polygon PoS | Lista para firmar y usar IoT`;
     }
     await sincronizarContadoresOnChain(userAddr);
-    evaluateLampPermission(userAddr);
+    if (typeof evaluateLampPermission === "function") evaluateLampPermission(userAddr);
   }
 
+  if (btnConnectM1) {
+    btnConnectM1.addEventListener("click", async () => {
+      if (m1ConnectedAccount) {
+        setDisconnectedUI();
+        return;
+      }
+      const provider = detectM1Provider();
+      if (!provider) {
+        if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+          window.location.assign(MM_DAPP_URL);
+        } else {
+          alert("MetaMask no detectado. Instala la extensión de MetaMask o abre esta web desde el navegador de la app MetaMask.");
+        }
+        return;
+      }
+      try {
+        btnConnectM1.textContent = "⏳ CONECTANDO...";
+        const accounts = await provider.request({ method: "eth_requestAccounts" });
+        if (accounts && accounts.length > 0) {
+          await asegurarRedPolygon(provider);
+          await setConnectedUI(accounts[0]);
+        } else {
+          setDisconnectedUI();
+        }
+      } catch (err) {
+        console.error("Error al conectar wallet M1:", err);
+        setDisconnectedUI();
+      }
+    });
+  }
+
+  // Reconexión automática si la wallet ya estaba autorizada
+  setTimeout(async () => {
+    const provider = detectM1Provider();
+    if (provider && provider.request) {
+      try {
+        const accounts = await provider.request({ method: "eth_accounts" });
+        if (accounts && accounts.length > 0) {
+          await setConnectedUI(accounts[0]);
+        }
+      } catch (e) {}
+      if (provider.on) {
+        provider.on("accountsChanged", (accs) => {
+          if (accs && accs.length > 0) setConnectedUI(accs[0]);
+          else setDisconnectedUI();
+        });
+      }
+    }
+  }, 500);
+  
   /* 3. CONTROL LÁMPARA SWITCHBOT ANCLADO A WALLET (1 USO POR CADA UNO DE LOS 6 BOTONES) */
   let signedAddressesCache = new Set([OWNER_WALLET]);
   let lampButtonsBound = false;
