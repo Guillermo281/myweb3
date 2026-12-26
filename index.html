@@ -801,20 +801,54 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   })();
   </script>
 
-<!-- MÓDULO 3: OFICINA VIRTUAL 3D (ONCYBER) -->
-  <section class="w4-box">
-    <div class="w4-inner">
-      <div class="oncyber-slot-inner" id="oncyber-space-img" style="display:flex;justify-content:center;align-items:center;padding:8px;">
-        <img id="img-oficina-2k" alt="" style="width:100%;height:auto;display:block;border-radius:12px;">
-      </div>
+<!-- MÓDULO 3: IMAGEN PORTADA OFICINA -->
+<style>
+  .modulo-portada-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    margin: 0 auto;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden;
+  }
+
+  #img-oficina-2k {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 12px;
+    object-fit: contain;
+  }
+
+  @media (orientation: landscape) and (min-width: 600px) {
+    #img-oficina-2k {
+      width: auto;
+      max-width: 100%;
+      max-height: 60vh;
+    }
+  }
+</style>
+
+<section class="w4-box">
+  <div class="w4-inner">
+    <div class="modulo-portada-wrap">
+      <img 
+        id="img-oficina-2k" 
+        src="portada.jpg" 
+        alt="Oficina Virtual"
+      >
     </div>
-  </section>
-  <script>
-    (function() {
-      var dom = ['guillermoacost', 'com'].join('.');
-      document.getElementById('img-oficina-2k').src = 'https://' + dom + '/portada.jpg';
-    })();
-  </script>
+  </div>
+</section>
+
+
+<!-- MÓDULO 4: NODO FÍSICO IoT (LÁMPARA SWITCHBOT RGBICWW) -->
+<section class="w4-box">
 
   <!-- MÓDULO 4: NODO FÍSICO IoT (LÁMPARA SWITCHBOT RGBICWW) -->
   <section class="w4-box">
