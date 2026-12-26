@@ -1027,12 +1027,146 @@
   <!-- MÓDULO 11: MEMPOOL LIVE + PUBLICIDAD AADS + PIE IPFS/ENS   -->
   <!-- ========================================================= -->
   <footer id="web3-footer-master" style="display:flex;flex-direction:column;gap:18px;align-items:center;padding-top:8px;">
-    <!-- Cinta Bitcoin Mempool en Vivo -->
-    <div style="width:100%;background:rgba(5,13,24,0.96);border:1px solid rgba(247,147,26,0.55);border-radius:10px;padding:10px 14px;font-family:'Courier New',monospace;font-size:0.8rem;color:#fbbf24;text-align:center;" id="btc-mempool-live">
-      ₿ MEMPOOL LIVE: BLOQUE #889,412 /// TARIFA RÁPIDA: 14 sat/vB /// MEMPOOL: 28,450 TXs
-    </div>
+    <!-- INICIO CINTA BITCOIN MEMPOOL NARANJA NEÓN -->
+<style>
+  .mempool-ticker-wrapper {
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(90deg, #070400 0%, #1a0b00 50%, #070400 100%);
+    border-top: 1px solid #ff9900;
+    border-bottom: 1px solid #ff5500;
+    border-radius: 10px;
+    box-shadow: 0 0 18px rgba(255, 153, 0, 0.35), inset 0 0 14px rgba(255, 85, 0, 0.25);
+    padding: 12px 0;
+    box-sizing: border-box;
+    font-family: 'Orbitron', 'Courier New', monospace;
+    position: relative;
+    z-index: 10;
+    backdrop-filter: blur(6px);
+  }
 
-    <!-- Unidad Publicitaria AADS (2465491) -->
+  .mempool-ticker-track {
+    display: flex;
+    width: max-content;
+    animation: mempool-scroll-ltr 28s linear infinite;
+    will-change: transform;
+  }
+
+  .mempool-ticker-wrapper:hover .mempool-ticker-track,
+  .mempool-ticker-wrapper:active .mempool-ticker-track,
+  .mempool-ticker-wrapper.is-paused .mempool-ticker-track {
+    animation-play-state: paused;
+  }
+
+  .mempool-ticker-content {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    padding-right: 60px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .mempool-item {
+    margin-right: 45px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mempool-label {
+    color: #ffaa00;
+    text-shadow: 0 0 8px rgba(255, 170, 0, 0.9), 0 0 16px rgba(255, 102, 0, 0.6);
+  }
+
+  .mempool-value {
+    color: #ffffff;
+    background: rgba(255, 136, 0, 0.16);
+    border: 1px solid #ff8800;
+    box-shadow: 0 0 8px rgba(255, 136, 0, 0.4);
+    padding: 2px 9px;
+    border-radius: 4px;
+    text-shadow: 0 0 6px rgba(255, 200, 100, 0.9);
+  }
+
+  .mempool-separator {
+    color: #ff5500;
+    margin-left: 35px;
+    text-shadow: 0 0 10px #ff5500;
+  }
+
+  @keyframes mempool-scroll-ltr {
+    0% {
+      transform: translateX(-50%);
+    }
+    100% {
+      transform: translateX(0%);
+    }
+  }
+</style>
+
+<div class="mempool-ticker-wrapper" id="btcMempoolTicker">
+  <div class="mempool-ticker-track" id="btcMempoolTrack">
+    <div class="mempool-ticker-content" id="mempoolContentA">
+      <span class="mempool-item"><span class="mempool-label">₿ CONECTANDO CON NODO BITCOIN...</span></span>
+    </div>
+    <div class="mempool-ticker-content" id="mempoolContentB" aria-hidden="true">
+      <span class="mempool-item"><span class="mempool-label">₿ CONECTANDO CON NODO BITCOIN...</span></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const wrapper = document.getElementById('btcMempoolTicker');
+    const contentA = document.getElementById('mempoolContentA');
+    const contentB = document.getElementById('mempoolContentB');
+
+    wrapper.addEventListener('touchstart', () => {
+      wrapper.classList.add('is-paused');
+    }, { passive: true });
+
+    wrapper.addEventListener('touchend', () => {
+      wrapper.classList.remove('is-paused');
+    }, { passive: true });
+
+    async function actualizarMempool() {
+      try {
+        const api = 'https://' + 'mempool.space/api';
+        const [feesRes, blocksRes, mempoolRes] = await Promise.all([
+          fetch(api + '/v1/fees/recommended'),
+          fetch(api + '/blocks/tip/height'),
+          fetch(api + '/mempool')
+        ]);
+
+        const fees = await feesRes.json();
+        const blockHeight = await blocksRes.text();
+        const mempool = await mempoolRes.json();
+
+        const txCount = Number(mempool.count).toLocaleString('es-CO');
+        const htmlData = `
+          <span class="mempool-item"><span class="mempool-label">₿ BLOQUE ACTUAL:</span> <span class="mempool-value">#${Number(blockHeight).toLocaleString('es-CO')}</span><span class="mempool-separator">//</span></span>
+          <span class="mempool-item"><span class="mempool-label">⚡ FEE RÁPIDA:</span> <span class="mempool-value">${fees.fastestFee} sat/vB</span><span class="mempool-separator">//</span></span>
+          <span class="mempool-item"><span class="mempool-label">⏱️ MEDIA (30m):</span> <span class="mempool-value">${fees.halfHourFee} sat/vB</span><span class="mempool-separator">//</span></span>
+          <span class="mempool-item"><span class="mempool-label">🔋 ECONÓMICA:</span> <span class="mempool-value">${fees.economyFee} sat/vB</span><span class="mempool-separator">//</span></span>
+          <span class="mempool-item"><span class="mempool-label">🔥 TX EN MEMPOOL:</span> <span class="mempool-value">${txCount}</span><span class="mempool-separator">//</span></span>
+        `;
+
+        contentA.innerHTML = htmlData;
+        contentB.innerHTML = htmlData;
+      } catch (error) {
+        console.warn('Error consultando API de Mempool:', error);
+      }
+    }
+
+    actualizarMempool();
+    setInterval(actualizarMempool, 60000);
+  })();
+</script>
+<!-- FIN CINTA BITCOIN MEMPOOL NARANJA NEÓN -->
+
+   <!-- Unidad Publicitaria AADS (2465491) -->
     <div style="width:100%;max-width:760px;background:rgba(6,14,26,0.92);border:1px solid rgba(0,240,255,0.4);border-radius:12px;padding:10px;text-align:center;">
       <div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;color:#38bdf8;margin-bottom:6px;">[ WEB3 SPONSORED NODE • AADS ]</div>
       <div id="frame" style="width:100%;margin:auto;position:relative;z-index:10;">
