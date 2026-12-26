@@ -403,6 +403,168 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 </style>
 
+<!-- Estilos Botón Chat Blockscan Futurista -->
+<style>
+  .blockscan-card-wrapper {
+    width: 100%;
+    margin-top: 18px;
+    display: flex;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .blockscan-btn-glow {
+    position: relative;
+    display: flex;
+    width: 100%;
+    padding: 2px;
+    border: none;
+    border-radius: 9999px;
+    background: rgba(25, 195, 88, 0.22);
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 20px rgba(25, 195, 88, 0.28);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+    z-index: 1;
+  }
+
+  .blockscan-btn-glow::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200%;
+    height: 550%;
+    background: conic-gradient(
+      transparent 0deg,
+      transparent 235deg,
+      #19c358 285deg,
+      #86efac 325deg,
+      #ffffff 350deg,
+      transparent 360deg
+    );
+    transform: translate(-50%, -50%) rotate(0deg);
+    animation: spin-border-light 3s linear infinite;
+    z-index: -1;
+  }
+
+  @keyframes spin-border-light {
+    0% {
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+    100% {
+      transform: translate(-50%, -50%) rotate(360deg);
+    }
+  }
+
+  .blockscan-btn-glow:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7), 0 0 28px rgba(74, 222, 128, 0.45);
+  }
+
+  .blockscan-btn-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+    padding: 12px 18px;
+    border-radius: 9999px;
+    background: linear-gradient(145deg, #171c19 0%, #101412 100%);
+    color: #ffffff;
+    z-index: 2;
+  }
+
+  .blockscan-left-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .blockscan-icon-badge {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #4ade80, #16a34a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 16px rgba(25, 195, 88, 0.45);
+    flex-shrink: 0;
+  }
+
+  .blockscan-icon-badge svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: #0b140e;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .status-dot {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background-color: #4ade80;
+    border: 2px solid #131815;
+    box-shadow: 0 0 8px #4ade80;
+  }
+
+  .blockscan-text-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .blockscan-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.2;
+  }
+
+  .blockscan-subtitle {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #4ade80;
+    margin-top: 2px;
+  }
+
+  .blockscan-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(74, 222, 128, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .blockscan-btn-glow:hover .blockscan-arrow {
+    background: rgba(25, 195, 88, 0.2);
+    transform: translateX(2px);
+  }
+
+  .blockscan-arrow svg {
+    width: 15px;
+    height: 15px;
+    stroke: #86efac;
+    stroke-width: 2.2;
+    fill: none;
+  }
+</style>
+
+
 <script>
   (function() {
     var s = document.createElement("script");
@@ -423,7 +585,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <!-- MÓDULO 1: BARRA SUPERIOR DE NAVEGACIÓN, TELEMETRÍA & WALLET -->
   <header class="m1-bar">
     <div class="m1-brand">
-      GUILLERMOACOST.ETH
+      GUILLERMOACOST<span style="color: #00ff88;">.ETH</span>
       <small>WEB3 / WEB4 · BLOCKCHAIN · IA · IoT</small>
     </div>
     <div class="m1-metrics">
@@ -437,11 +599,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <span>WHATSAPP:</span>
         <span id="hud-clicks" class="hud-value wa">0000</span>
       </div>
-            <button type="button" id="m1-connect-wallet" style="background:linear-gradient(90deg,#0284c7,#00f0ff);border:none;color:#020617;font-family:'Orbitron',sans-serif;font-size:0.68rem;font-weight:800;padding:5px 11px;border-radius:6px;cursor:pointer;">🦊 CONECTAR WALLET</button>
+      <button type="button" id="m1-connect-wallet" style="background:linear-gradient(90deg,#0284c7,#00f0ff);border:none;color:#020617;font-family:'Orbitron',sans-serif;font-size:0.68rem;font-weight:800;padding:5px 11px;border-radius:6px;cursor:pointer;">🦊 CONECTAR WALLET</button>
       <span id="hud-admin-badge" title="Clic para activar/desactivar Modo Admin">ADMIN</span>
     </div>
     <div id="m1-wallet-status" class="m1-wallet-strip">
-
       ● NODO ACTIVO: guillermoacost.eth | Polygon PoS | 100 ETHB por firma
     </div>
   </header>
@@ -457,7 +618,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="w4-inner m2-hero">
       <h1 class="m2-title">ARQUITECTURA WEB3 / WEB4<br>BLOCKCHAIN · IA · IoT · DAOs</h1>
       <p class="m2-sub">
-        <strong>Guillermo Acosta</strong> · Tecnología Web3 con miras a Web 4.0.<br>
+        Tecnología Web3 con miras a Web 4.0.<br>
         Acompañamiento estratégico y técnico para profesionales, estudiantes y empresas en Bogotá y Latinoamérica.
       </p>
       <div class="m2-badges">
@@ -467,6 +628,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </div>
     </div>
   </section>
+
   <!-- ========================================================= -->
   <!-- CONSTELACIÓN ESPACIAL DAO 3D INTERACTIVA (SIN BORDES)     -->
   <!-- ========================================================= -->
@@ -887,44 +1049,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-  <!-- MÓDULO 5: PORTAFOLIO DE SERVICIOS WEB3 / WEB4 (3 COLUMNAS) -->
-  <section class="w4-box">
-    <div class="w4-inner">
-      <div class="w4-sec-head">
-        <h2 class="w4-sec-title">PORTAFOLIO DE SERVICIOS WEB3 / WEB4</h2>
-        <span class="w4-tag">SOLUCIONES EMPRESARIALES</span>
-      </div>
-                  <div class="services-grid">
-        <div class="srv-card">
-          <div>
-            <h3>🏛️ Creación de DAOs Corporativas</h3>
-              <p>Implementación de Organizaciones Autónomas Descentralizadas en <a href="https://app.aragon.org/dao/polygon-mainnet/0xA09c4cD85106c6115018E26f9DF76D6c72A4A51c/dashboard?members=0xB30Fb368B45f73b63438E356c063aFa49cEF9CB8-tokenvoting&proposals=0xB30Fb368B45f73b63438E356c063aFa49cEF9CB8-tokenvoting" target="_blank" rel="noopener" style="color:#38bdf8;font-weight:700;text-decoration:underline;">Aragon</a>, gobernanza on-chain y tesorerías multifirma sin autoridad central.</p>
-
-          </div>
-          <a href="https://wa.me/573234907731" target="_blank" rel="noopener" class="w4-btn btn-cyan">Solicitar Asesoría →</a>
-        </div>
-
-        <div class="srv-card">
-          <div>
-            <h3>🌐 Sitios Web3, IPFS &amp; ENS</h3>
-            <p>Despliegue descentralizado en Pinata, dominios .eth, integración de wallets y desarrollo de tokens ERC-20 en Polygon como nuestro <a href="https://polygonscan.com/token/0x51E0686cF955083d9536F01D42c702919bF29d75" target="_blank" rel="noopener" style="color:#fbbf24;text-decoration:underline;">token ETHB</a>.</p>
-          </div>
-          <a href="https://wa.me/573234907731" target="_blank" rel="noopener" class="w4-btn btn-gold">Solicitar Asesoría →</a>
-        </div>
-
-        <div class="srv-card">
-          <div>
-            <h3>💎 Tokenización &amp; Domótica IoT</h3>
-            <p>Smart Contracts a medida, certificados NFT verificados en <a href="https://opensea.io/es/item/matic/0x960e1899afc0538af332fb02430c0809fa66ac3c/1" target="_blank" rel="noopener" style="color:#00ff6e;text-decoration:underline;">OpenSea</a> e integración de nodos físicos IoT con Web 4.0.</p>
-          </div>
-          <a href="https://wa.me/573234907731" target="_blank" rel="noopener" class="w4-btn btn-green">Solicitar Asesoría →</a>
-        </div>
-      </div>
-
-
-    </div>
-  </section>
-
   <!-- MÓDULO 6: CONTACTO DIRECTO & ECOSISTEMA DESCENTRALIZADO -->
   <section class="w4-box">
     <div class="w4-inner">
@@ -932,17 +1056,42 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <h2 class="w4-sec-title">CONTACTO DIRECTO &amp; ECOSISTEMA DESCENTRALIZADO</h2>
         <span class="w4-tag">BOGOTÁ · COLOMBIA</span>
       </div>
-         <div class="contact-grid">
+      <div class="contact-grid">
         <div>🌐 <strong>Identidad ENS:</strong> guillermoacost.eth</div>
         <div>🔗 <strong>Portal Web:</strong> guillermoacost.com</div>
-        <div>📧 <strong>Correo:</strong> asesoriasblockchain@gmail.com</div>
+        <div>📧 <strong>Correo:</strong> guillermoacost.eth@ethermail.io</div>
         <div>📍 <strong>Ubicación:</strong> Bogotá, Colombia · DAOs &amp; IPFS</div>
       </div>
 
-      <a href="https://wa.link/eh69xe" target="_blank" rel="noopener" class="w4-btn btn-green" style="width:100%;">💬 CONSULTAR POR WHATSAPP (AGENDAR ASESORÍA)</a>
+      <div class="blockscan-card-wrapper">
+        <button id="blockscanChatBtn" class="blockscan-btn-glow" type="button">
+          <div class="blockscan-btn-inner">
+            <div class="blockscan-left-group">
+              <div class="blockscan-icon-badge">
+                <svg viewBox="0 0 24 24">
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
+                <span class="status-dot"></span>
+              </div>
+
+              <div class="blockscan-text-group">
+                <span class="blockscan-title">Chat Blockscan</span>
+                <span id="walletStatusText" class="blockscan-subtitle">Wallet-to-Wallet • Online</span>
+              </div>
+            </div>
+
+            <div class="blockscan-arrow">
+              <svg viewBox="0 0 24 24">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+        </button>
+      </div>
     </div>
   </section>
-  <!-- ========================================================= -->
+
+    <!-- ========================================================= -->
   <!-- MÓDULO 7: COMUNIDAD DAO WEB3 ETHEREUM BOGOTÁ              -->
   <!-- ========================================================= -->
   <section class="w4-box">
@@ -1037,32 +1186,32 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-     <!-- ========================================================= -->
-  <!-- MÓDULO 10: TARJETA PERFIL CEO & TIRA DE REDES SOCIALES    -->
-  <!-- ========================================================= -->
-  <section class="w4-box">
-    <div class="w4-inner" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px;text-align:center;">
-      <div style="width:130px;height:130px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#00f0ff,#0066ff,#39ff14);flex-shrink:0;margin:0 auto;">
-        <img src="ceo-cyber.jpg" alt="Guillermo Acosta - CEO y Creador Comunidad Web3" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#050b14;" />
-      </div>
-      <div style="flex:1;min-width:240px;max-width:680px;display:flex;flex-direction:column;align-items:center;">
-        <h2 style="margin:0 0 8px 0;font-family:'Orbitron',sans-serif;font-size:1.15rem;color:#9eff00;line-height:1.35;text-align:center;">
-          CEO / GUILLERMO ACOSTA · CREADOR DE ESTA COMUNIDAD
-        </h2>
-        <p style="margin:0 0 16px 0;font-size:0.9rem;color:#d8f3ff;line-height:1.55;text-align:center;">
-          Asesor en Tecnología <strong style="color:#00f0ff;">BLOCKCHAIN</strong>, <strong style="color:#00f0ff;">WEB3 / WEB4</strong>, Desarrollo de <strong style="color:#00f0ff;">DAOs</strong> · Nodo Verificado <strong>guillermoacost.eth</strong>
-        </p>
-        <div style="display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:8px;width:100%;">
-          <a href="https://wa.me/573234907731" target="_blank" rel="noopener" title="WhatsApp" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fab fa-whatsapp"></i></a>
-          <a href="https://t.me/guillermo281" target="_blank" rel="noopener" title="Telegram" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fab fa-telegram-plane"></i></a>
-          <a href="https://x.com/Guillermoyvan39" target="_blank" rel="noopener" title="X / Twitter" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fab fa-twitter"></i></a>
-          <a href="https://instagram.com/ethereumbogota" target="_blank" rel="noopener" title="Instagram" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fab fa-instagram"></i></a>
-          <a href="https://www.linkedin.com/in/guillermoacosta281" target="_blank" rel="noopener" title="LinkedIn" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fab fa-linkedin-in"></i></a>
-          <a href="mailto:guillermoacost.eth@ethermail.io" title="Correo" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fas fa-envelope"></i></a>
-        </div>
+<!-- ========================================================= -->
+<!-- MÓDULO 10: TARJETA PERFIL CEO & TIRA DE REDES SOCIALES    -->
+<!-- ========================================================= -->
+<section class="w4-box">
+  <div class="w4-inner" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px;text-align:center;">
+    <div style="width:130px;height:130px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#00f0ff,#0066ff,#39ff14);flex-shrink:0;margin:0 auto;">
+      <img src="ceo-cyber.jpg" alt="CEO y Creador de esta Comunidad Web3" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#050b14;" />
+    </div>
+    <div style="flex:1;min-width:240px;max-width:680px;display:flex;flex-direction:column;align-items:center;">
+      <h2 style="margin:0 0 8px 0;font-family:'Orbitron',sans-serif;font-size:1.15rem;color:#00ff88;line-height:1.35;text-align:center;">
+        CEO / CREADOR DE ESTA COMUNIDAD
+      </h2>
+      <p style="margin:0 0 16px 0;font-size:0.9rem;color:#d8f3ff;line-height:1.55;text-align:center;">
+        Asesor en Tecnología <strong style="color:#00f0ff;">BLOCKCHAIN</strong>, <strong style="color:#00f0ff;">WEB3 / WEB4</strong>, Desarrollo de <strong style="color:#00f0ff;">DAOs</strong>
+      </p>
+      <div style="display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:8px;width:100%;">
+        <a href="https://github.com" target="_blank" rel="noopener" title="GitHub" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fab fa-github"></i></a>
+        <a href="https://t.me" target="_blank" rel="noopener" title="Telegram" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fab fa-telegram-plane"></i></a>
+        <a href="https://x.com" target="_blank" rel="noopener" title="X / Twitter" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fab fa-twitter"></i></a>
+        <a href="https://instagram.com" target="_blank" rel="noopener" title="Instagram" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fab fa-instagram"></i></a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener" title="LinkedIn" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fab fa-linkedin-in"></i></a>
+        <a href="mailto:guillermoacost.eth@ethermail.io" title="Correo" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #00f0ff;display:flex;align-items:center;justify-content:center;color:#e0f7fa;text-decoration:none;flex-shrink:0;font-size:0.9rem;"><i class="fas fa-envelope"></i></a>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
 
   <!-- ========================================================= -->
@@ -1850,25 +1999,37 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     }
   });
 
-  document.getElementById("hud-tablet-close").addEventListener("click", () => { tablet.style.display = "none"; });
-  document.getElementById("hud-go-meta").addEventListener("click", () => { tablet.style.display = "none"; });
-
-  function sendChat() {
-    const q = chatInput.value.trim();
-    if (!q) return;
-    chatBody.innerHTML += `<div style="align-self:flex-end;background:#0b2948;padding:8px 10px;border-radius:8px;">${escapeHTML(q)}</div>`;
-    chatInput.value = "";
-    const t = q.toLowerCase();
-    let reply = "Podemos ayudarte con arquitectura Blockchain, DAOs empresariales, Smart Contracts y dominios ENS. ¿Sobre qué tema deseas profundizar?";
-    if (t.includes("dao")) reply = "Para implementar una DAO definimos gobernanza, tokenomics y tesorería multisig en Aragon o Gnosis Safe.";
-    else if (t.includes("ens") || t.includes("web3")) reply = "Configuramos tu dominio .eth en ENS conectado a IPFS/Pinata para alojar tu web sin intermediarios.";
-    else if (t.includes("precio") || t.includes("asesor")) reply = "Nuestras asesorías Web3 se adaptan a tu proyecto. Haz clic en 'WhatsApp' para atenderte directamente.";
-    chatBody.innerHTML += `<div style="background:#081a30;padding:9px;border-radius:8px;border:1px solid #00f0ff;">🤖 ${reply}</div>`;
-    chatBody.scrollTop = chatBody.scrollHeight;
-  }
   document.getElementById("hud-chat-send").addEventListener("click", sendChat);
   chatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
 })();
+</script>
+
+<!-- Script Chat Blockscan -->
+<script>
+  const TU_WALLET = "0xC84933485ED547D7AD636d25399A6D26Dd4116F2";
+  const chatBtn = document.getElementById("blockscanChatBtn");
+  const statusText = document.getElementById("walletStatusText");
+
+  if (chatBtn) {
+    chatBtn.addEventListener("click", async () => {
+      const base = new URL("https://blockscan.com");
+      base.hostname = "chat." + base.hostname;
+      base.pathname = "/index";
+      base.searchParams.set("a", TU_WALLET);
+      const chatUrl = base.toString();
+
+      try {
+        if (window.ethereum) {
+          const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          const userShort = accounts[0].slice(0, 6) + "..." + accounts[0].slice(-4);
+          statusText.textContent = "Conectado: " + userShort;
+        }
+        window.open(chatUrl, "_blank", "noopener,noreferrer");
+      } catch (err) {
+        window.open(chatUrl, "_blank", "noopener,noreferrer");
+      }
+    });
+  }
 </script>
 </body>
 </html>
