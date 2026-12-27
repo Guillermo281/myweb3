@@ -1969,11 +1969,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   syncMempool();
   setInterval(syncMempool, 30000);
 
-    /* 6. MINI-TABLET CONSULTOR IA WEB3 v1.4 */
+  /* 6. MINI-TABLET CONSULTOR IA WEB3 v1.4 */
   const launcher = document.getElementById("web3-androide-launcher");
   const tablet = document.getElementById("web3-hud-tablet");
   const chatBody = document.getElementById("hud-chat-body");
   const chatInput = document.getElementById("hud-chat-input");
+  const closeBtn = document.getElementById("hud-tablet-close");
+  const goMetaBtn = document.getElementById("hud-go-meta");
   let iaBootStarted = false;
 
   function typeWriterNeon(element, text, speed) {
@@ -1989,6 +1991,53 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     step();
   }
 
+  function addMessage(text, isUser) {
+    const msg = document.createElement("div");
+    if (isUser) {
+      msg.style.cssText = "align-self:flex-end;background:rgba(0,240,255,0.18);border:1px solid #00f0ff;padding:8px 11px;border-radius:8px;color:#e0f7fa;max-width:85%;line-height:1.4;";
+      msg.textContent = text;
+      chatBody.appendChild(msg);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    } else {
+      msg.style.cssText = "align-self:flex-start;background:#081a30;padding:10px;border-radius:8px;border:1px solid #00f0ff;color:#ffffff;text-shadow:0 0 8px rgba(255,255,255,0.85),0 0 14px rgba(0,240,255,0.55);max-width:90%;line-height:1.45;";
+      chatBody.appendChild(msg);
+      typeWriterNeon(msg, text, 24);
+    }
+  }
+
+  function getWeb3Reply(q) {
+    const query = q.toLowerCase();
+    if (query.includes("hola") || query.includes("buenas") || query.includes("saludos")) {
+      return "🤖 ¡Hola! Bienvenido al nodo Web3 de Guillermo Acosta. ¿En qué tema te puedo orientar hoy: Smart Contracts, DAOs, Tokenomics, Polygon o identidad ENS?";
+    }
+    if (query.includes("dao")) {
+      return "🏛️ Una DAO (Organización Autónoma Descentralizada) permite gobernanza transparente mediante votación en blockchain y contratos inteligentes sin intermediarios.";
+    }
+    if (query.includes("contrato") || query.includes("smart")) {
+      return "📜 Los Smart Contracts son programas autoejecutables desplegados en redes como Polygon o Ethereum que garantizan acuerdos inmutables y verificables.";
+    }
+    if (query.includes("token") || query.includes("nft")) {
+      return "🪙 El diseño de Tokenomics y activos digitales define la utilidad, emisión y gobernanza de un ecosistema Web3 sostenible.";
+    }
+    if (query.includes("ens") || query.includes("identidad")) {
+      return "🪪 La identidad ENS vincula tu dirección criptográfica a un nombre legible (.eth), funcionando como tu pasaporte digital descentralizado.";
+    }
+    if (query.includes("precio") || query.includes("asesoria") || query.includes("contacto") || query.includes("costo")) {
+      return "📲 Para una consultoría personalizada sobre tu proyecto Web3, toca el botón verde de WhatsApp aquí abajo y habla directamente con Guillermo.";
+    }
+    return "🤖 Entendido. Puedo ayudarte con arquitectura Web3, contratos inteligentes en Polygon, DAOs o identidad ENS. Si necesitas atención directa, usa el botón de WhatsApp abajo.";
+  }
+
+  function sendChat() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+    addMessage(text, true);
+    chatInput.value = "";
+    setTimeout(() => {
+      addMessage(getWeb3Reply(text), false);
+    }, 450);
+  }
+
   launcher.addEventListener("click", () => {
     const show = tablet.style.display !== "flex";
     tablet.style.display = show ? "flex" : "none";
@@ -2000,13 +2049,26 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         msgBox.style.cssText = "background:#081a30;padding:10px;border-radius:8px;border:1px solid #00f0ff;color:#ffffff;text-shadow:0 0 8px rgba(255,255,255,0.85),0 0 14px rgba(0,240,255,0.55);line-height:1.45;";
         chatBody.appendChild(msgBox);
         typeWriterNeon(msgBox, "🤖 Hola, soy el asistente Web3 de Guillermo Acosta. Pregúntame sobre DAOs, Smart Contracts, Tokenomics o identidad ENS.", 32);
-      }, 2000);
+      }, 600);
     }
   });
+
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => {
+      tablet.style.display = "none";
+    });
+  }
+
+  if (goMetaBtn) {
+    goMetaBtn.addEventListener("click", () => {
+      tablet.style.display = "none";
+    });
+  }
 
   document.getElementById("hud-chat-send").addEventListener("click", sendChat);
   chatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
 })();
+ 
 </script>
 
 <!-- Script Chat Blockscan -->
