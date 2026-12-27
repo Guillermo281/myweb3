@@ -1969,7 +1969,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   syncMempool();
   setInterval(syncMempool, 30000);
 
-  /* 6. MINI-TABLET CONSULTOR IA WEB3 v1.4 */
+  /* 6. MINI-TABLET CONSULTOR IA WEB3 v2.0 (GEMINI AI) */
+  const WORKER_HOST = "consultor-web3-ia.asesoriasblockchain.workers.dev";
+  const WORKER_URL = "https://" + WORKER_HOST;
   const launcher = document.getElementById("web3-androide-launcher");
   const tablet = document.getElementById("web3-hud-tablet");
   const chatBody = document.getElementById("hud-chat-body");
@@ -1977,6 +1979,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   const closeBtn = document.getElementById("hud-tablet-close");
   const goMetaBtn = document.getElementById("hud-go-meta");
   let iaBootStarted = false;
+  let chatHistory = [];
+  let isWaitingReply = false;
 
   function typeWriterNeon(element, text, speed) {
     let i = 0;
@@ -2001,41 +2005,48 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     } else {
       msg.style.cssText = "align-self:flex-start;background:#081a30;padding:10px;border-radius:8px;border:1px solid #00f0ff;color:#ffffff;text-shadow:0 0 8px rgba(255,255,255,0.85),0 0 14px rgba(0,240,255,0.55);max-width:90%;line-height:1.45;";
       chatBody.appendChild(msg);
-      typeWriterNeon(msg, text, 24);
+      typeWriterNeon(msg, text, 18);
     }
   }
 
-  function getWeb3Reply(q) {
-    const query = q.toLowerCase();
-    if (query.includes("hola") || query.includes("buenas") || query.includes("saludos")) {
-      return "🤖 ¡Hola! Bienvenido al nodo Web3 de Guillermo Acosta. ¿En qué tema te puedo orientar hoy: Smart Contracts, DAOs, Tokenomics, Polygon o identidad ENS?";
-    }
-    if (query.includes("dao")) {
-      return "🏛️ Una DAO (Organización Autónoma Descentralizada) permite gobernanza transparente mediante votación en blockchain y contratos inteligentes sin intermediarios.";
-    }
-    if (query.includes("contrato") || query.includes("smart")) {
-      return "📜 Los Smart Contracts son programas autoejecutables desplegados en redes como Polygon o Ethereum que garantizan acuerdos inmutables y verificables.";
-    }
-    if (query.includes("token") || query.includes("nft")) {
-      return "🪙 El diseño de Tokenomics y activos digitales define la utilidad, emisión y gobernanza de un ecosistema Web3 sostenible.";
-    }
-    if (query.includes("ens") || query.includes("identidad")) {
-      return "🪪 La identidad ENS vincula tu dirección criptográfica a un nombre legible (.eth), funcionando como tu pasaporte digital descentralizado.";
-    }
-    if (query.includes("precio") || query.includes("asesoria") || query.includes("contacto") || query.includes("costo")) {
-      return "📲 Para una consultoría personalizada sobre tu proyecto Web3, toca el botón verde de WhatsApp aquí abajo y habla directamente con Guillermo.";
-    }
-    return "🤖 Entendido. Puedo ayudarte con arquitectura Web3, contratos inteligentes en Polygon, DAOs o identidad ENS. Si necesitas atención directa, usa el botón de WhatsApp abajo.";
-  }
-
-  function sendChat() {
+  async function sendChat() {
     const text = chatInput.value.trim();
-    if (!text) return;
+    if (!text || isWaitingReply) return;
+
     addMessage(text, true);
     chatInput.value = "";
-    setTimeout(() => {
-      addMessage(getWeb3Reply(text), false);
-    }, 450);
+    isWaitingReply = true;
+
+    const thinkingMsg = document.createElement("div");
+    thinkingMsg.style.cssText = "align-self:flex-start;color:#38bdf8;font-size:11.5px;padding:4px 8px;opacity:0.85;";
+    thinkingMsg.textContent = "⚡ Procesando consulta en nodo IA...";
+    chatBody.appendChild(thinkingMsg);
+    chatBody.scrollTop = chatBody.scrollHeight;
+
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: text,
+          history: chatHistory.slice(-6)
+        })
+      });
+
+      const data = await res.json();
+      thinkingMsg.remove();
+
+      const reply = data.reply || "No recibí respuesta del nodo. Intenta de nuevo.";
+      addMessage(reply, false);
+
+      chatHistory.push({ role: "user", parts: [{ text }] });
+      chatHistory.push({ role: "model", parts: [{ text: reply }] });
+    } catch (error) {
+      thinkingMsg.remove();
+      addMessage("⚠️ Error de red al conectar con el consultor IA. Verifica tu conexión o escribe por WhatsApp.", false);
+    } finally {
+      isWaitingReply = false;
+    }
   }
 
   launcher.addEventListener("click", () => {
@@ -2048,8 +2059,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         const msgBox = document.createElement("div");
         msgBox.style.cssText = "background:#081a30;padding:10px;border-radius:8px;border:1px solid #00f0ff;color:#ffffff;text-shadow:0 0 8px rgba(255,255,255,0.85),0 0 14px rgba(0,240,255,0.55);line-height:1.45;";
         chatBody.appendChild(msgBox);
-        typeWriterNeon(msgBox, "🤖 Hola, soy el asistente Web3 de Guillermo Acosta. Pregúntame sobre DAOs, Smart Contracts, Tokenomics o identidad ENS.", 32);
-      }, 600);
+        typeWriterNeon(msgBox, "🤖 Hola, soy el Consultor IA Web3 de Guillermo Acosta. Pregúntame lo que necesites sobre DAOs, Smart Contracts, Tokenomics, ENS o arquitectura Web3.", 26);
+      }, 500);
     }
   });
 
@@ -2068,7 +2079,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   document.getElementById("hud-chat-send").addEventListener("click", sendChat);
   chatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
 })();
- 
 </script>
 
 <!-- Script Chat Blockscan -->
