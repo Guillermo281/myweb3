@@ -2081,9 +2081,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })();
 </script>
 
-<!-- Script Chat Blockscan -->
+<!-- Script Chat Blockscan con Deep Link Móvil -->
 <script>
   const TU_WALLET = "0xC84933485ED547D7AD636d25399A6D26Dd4116F2";
+  const TU_ENS = "guillermoacost.eth";
   const chatBtn = document.getElementById("blockscanChatBtn");
   const statusText = document.getElementById("walletStatusText");
 
@@ -2093,20 +2094,56 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       base.hostname = "chat." + base.hostname;
       base.pathname = "/index";
       base.searchParams.set("a", TU_WALLET);
-      const chatUrl = base.toString();
+      const chatWebUrl = base.toString();
 
+      // Copiar ENS al portapapeles automáticamente
+      try {
+        await navigator.clipboard.writeText(TU_ENS);
+        if (statusText) {
+          statusText.textContent = "✅ ENS copiado (" + TU_ENS + ") • Abriendo Blockscan...";
+        }
+      } catch (e) {}
+
+      const ua = navigator.userAgent || "";
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+      // 1. ANDROID: Abre directamente la app oficial io.etherscan.blockscan
+      if (isAndroid) {
+        const cleanTarget = base.hostname + base.pathname + base.search;
+        const androidIntent =
+          "intent://" + cleanTarget +
+          "#Intent;scheme=https;package=io.etherscan.blockscan;" +
+          "S.browser_fallback_url=" + encodeURIComponent(chatWebUrl) + ";end";
+        window.location.href = androidIntent;
+        return;
+      }
+
+      // 2. iOS (iPhone / iPad): Intenta esquema nativo con respaldo a la web en 1.5s
+      if (isIOS) {
+        const start = Date.now();
+        window.location.href = "blockscan://chat?a=" + TU_WALLET;
+        setTimeout(() => {
+          if (Date.now() - start < 2000) {
+            window.open(chatWebUrl, "_blank", "noopener,noreferrer");
+          }
+        }, 1500);
+        return;
+      }
+
+      // 3. PC / ESCRITORIO: Conecta MetaMask si existe y abre el chat web
       try {
         if (window.ethereum) {
           const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
           const userShort = accounts[0].slice(0, 6) + "..." + accounts[0].slice(-4);
-          statusText.textContent = "Conectado: " + userShort;
+          if (statusText) statusText.textContent = "Conectado: " + userShort;
         }
-        window.open(chatUrl, "_blank", "noopener,noreferrer");
-      } catch (err) {
-        window.open(chatUrl, "_blank", "noopener,noreferrer");
-      }
+      } catch (err) {}
+
+      window.open(chatWebUrl, "_blank", "noopener,noreferrer");
     });
   }
 </script>
+
 </body>
 </html>
