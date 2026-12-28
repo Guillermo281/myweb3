@@ -1124,9 +1124,26 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-      <!-- ========================================================= -->
+  <!-- ========================================================= -->
   <!-- MÓDULO 8: MURO DE COMENTARIOS WEB3 VERIFICADOS (EIP-191)  -->
   <!-- ========================================================= -->
+  <style>
+    #gb-list > div:first-child {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #040b12;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+    }
+    #gb-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    #gb-list::-webkit-scrollbar-thumb {
+      background: rgba(0, 240, 255, 0.4);
+      border-radius: 4px;
+    }
+  </style>
+
   <section class="w4-box">
     <div class="w4-inner">
       <div class="w4-sec-head">
@@ -1134,21 +1151,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <span class="w4-tag" style="color:#fbbf24;border-color:#fbbf24;">GAS-FREE · EIP-191</span>
       </div>
 
-
-      <div id="web3-guestbook-container" style="max-width:560px;margin:0 auto;background:#040b12;border:1.5px solid #00f0ff;border-radius:14px;padding:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:#64b5f6;margin-bottom:10px;">
+      <div id="web3-guestbook-container" style="max-width:560px;margin:0 auto;background:#040b12;border:1.5px solid #00f0ff;border-radius:14px;padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:#64b5f6;margin-bottom:8px;">
           <span><span style="display:inline-block;width:7px;height:7px;background:#00e676;border-radius:50%;margin-right:5px;"></span>Red Web3 Activa</span>
           <span id="gb-counter">Cargando firmas...</span>
         </div>
 
-        <textarea id="gb-input-msg" maxlength="220" placeholder="Escribe tu mensaje para dejar tu huella en el libro de visitas..." style="width:100%;height:68px;background:#03090f;border:1px solid rgba(0,240,255,0.35);border-radius:8px;color:#ffffff;padding:9px;font-size:0.88rem;resize:none;outline:none;font-family:inherit;"></textarea>
+        <textarea id="gb-input-msg" maxlength="220" placeholder="Escribe tu mensaje para dejar tu huella en el libro de visitas..." style="width:100%;height:54px;background:#03090f;border:1px solid rgba(0,240,255,0.35);border-radius:8px;color:#ffffff;padding:8px;font-size:0.86rem;resize:none;outline:none;font-family:inherit;"></textarea>
 
-        <button id="gb-btn-submit" type="button" class="w4-btn btn-gold" style="width:100%;margin-top:9px;">✍️ FIRMAR CON METAMASK</button>
-        <div id="gb-feedback" style="text-align:center;font-size:0.74rem;color:#80deea;margin-top:6px;">Sin costo de gas • Verificación EIP-191 • Desbloquea la lámpara IoT</div>
+        <button id="gb-btn-submit" type="button" class="w4-btn btn-gold" style="width:100%;margin-top:8px;">✍️ FIRMAR CON METAMASK</button>
+        <div id="gb-feedback" style="text-align:center;font-size:0.73rem;color:#80deea;margin-top:5px;">Sin costo de gas • Verificación EIP-191 • Desbloquea la lámpara IoT</div>
 
-        <div id="gb-list" style="height:320px;overflow-y:auto;margin-top:12px;display:flex;flex-direction:column;gap:9px;padding-right:4px;"></div>
+        <div id="gb-list" style="height:215px;overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:8px;padding-right:4px;"></div>
 
-        <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(0,240,255,0.2);text-align:center;font-size:0.68rem;color:#80deea;">
+        <div style="margin-top:8px;padding-top:7px;border-top:1px solid rgba(0,240,255,0.2);text-align:center;font-size:0.68rem;color:#80deea;">
           Inmutable &amp; Verificado • guillermoacost.eth
         </div>
       </div>
