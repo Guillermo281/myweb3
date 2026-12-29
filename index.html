@@ -578,7 +578,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <body>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe id="gtm-noscript-frame" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<script>document.getElementById('gtm-noscript-frame').src = 'https://' + 'www.' + 'googletagmanager.com' + '/ns.html?id=GTM-PCVBHLBC';</script>
+<script>const gtmNoScript = document.getElementById('gtm-noscript-frame'); if (gtmNoScript) { gtmNoScript.src = 'https://' + 'www.' + 'googletagmanager.com' + '/ns.html?id=GTM-PCVBHLBC'; }</script>
 <!-- End Google Tag Manager (noscript) -->
 <div class="w4-wrapper">
 
@@ -1096,7 +1096,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </div>
   </section>
 
-    <!-- ========================================================= -->
+  <!-- ========================================================= -->
   <!-- MÓDULO 7: COMUNIDAD DAO WEB3 ETHEREUM BOGOTÁ              -->
   <!-- ========================================================= -->
   <section class="w4-box">
@@ -1123,8 +1123,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </div>
     </div>
   </section>
-
-  <!-- ========================================================= -->
+   
+  
+ <!-- ========================================================= -->
   <!-- MÓDULO 8: MURO DE COMENTARIOS WEB3 VERIFICADOS (EIP-191)  -->
   <!-- ========================================================= -->
   <style>
@@ -1417,39 +1418,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </footer>
 
 </div> <!-- Fin .w4-wrapper -->
-
-<!-- ========================================================= -->
-<!-- BOTÓN FLOTANTE ANDROIDE IA EN BORDE DERECHO (MEDIA ALTURA) -->
-<!-- ========================================================= -->
-<div id="web3-androide-launcher" title="Abrir Consultor IA Web3" style="position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:99990;display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none;">
-  <div style="position:relative;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;">
-    <div class="ia-halo-ring"></div>
-    <div style="position:relative;z-index:1;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#112a46 0%,#030812 85%);border:1.5px solid rgba(0,240,255,0.5);display:flex;align-items:center;justify-content:center;font-size:28px;">
-      🤖
-    </div>
-  </div>
-  <div style="position:relative;z-index:2;margin-top:-6px;background:#020813;border:1.5px solid #00f0ff;border-radius:999px;padding:2px 9px;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:800;color:#e0f7fa;box-shadow:0 0 10px rgba(0,240,255,0.6);">
-    IA WEB3
-  </div>
-</div>
-
-
-<!-- MINI-TABLET CONSULTOR IA WEB3 v1.4 -->
-<div id="web3-hud-tablet" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:92%;max-width:410px;background:linear-gradient(180deg,rgba(6,18,34,0.98) 0%,rgba(2,7,16,0.99) 100%);border:2px solid #00f0ff;border-radius:16px;box-shadow:0 0 32px rgba(0,240,255,0.45);z-index:99999;display:none;flex-direction:column;font-family:'Courier New',monospace;">
-  <div style="padding:12px 16px;border-bottom:1px solid rgba(0,240,255,0.3);display:flex;justify-content:space-between;align-items:center;">
-    <strong style="font-family:'Orbitron',sans-serif;font-size:13px;color:#38bdf8;">CONSULTOR IA WEB3 <span style="color:#22c55e;font-size:11px;">● v1.4</span></strong>
-    <button id="hud-tablet-close" style="background:transparent;border:1px solid rgba(0,240,255,0.4);color:#94a3b8;width:28px;height:28px;border-radius:6px;cursor:pointer;">✕</button>
-  </div>
-  <div id="hud-chat-body" style="padding:14px;max-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:#ffffff;"></div>
-  <div style="padding:8px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-    <a href="#oncyber-space" id="hud-go-meta" class="w4-btn btn-gold" style="font-size:11px;padding:8px;">◈ Metaverso</a>
-    <a href="https://wa.me/573234907731?text=Hola%20Guillermo,%20quisiera%20una%20asesor%C3%ADa%20Web3" target="_blank" rel="noopener" class="w4-btn btn-cyan" style="font-size:11px;padding:8px;">💬 WhatsApp</a>
-  </div>
-  <div style="padding:10px 14px 14px 14px;display:flex;gap:8px;">
-    <input type="text" id="hud-chat-input" placeholder="Escribe tu consulta Web3..." style="flex:1;background:#030b17;border:1px solid rgba(0,240,255,0.45);border-radius:8px;padding:8px 10px;color:#ffffff;font-family:inherit;font-size:12.5px;outline:none;" />
-    <button id="hud-chat-send" style="background:rgba(0,240,255,0.16);border:1px solid #00f0ff;color:#00f0ff;border-radius:8px;padding:0 13px;cursor:pointer;">➤</button>
-  </div>
-</div>
 
 <!-- ========================================================= -->
 <!-- LÓGICA FUNCIONAL INTACTA (CLOUDFLARE, EIP-191, QR, IA)    -->
@@ -1986,7 +1954,43 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   syncMempool();
   setInterval(syncMempool, 30000);
+   })();
+  </script>
 
+<!-- ========================================================= -->
+<!-- BOTÓN FLOTANTE ANDROIDE IA EN BORDE DERECHO (MEDIA ALTURA) -->
+<!-- ========================================================= -->
+<div id="web3-androide-launcher" title="Abrir Consultor IA Web3" style="position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:99990;display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none;">
+  <div style="position:relative;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+    <div class="ia-halo-ring"></div>
+    <div style="position:relative;z-index:1;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#112a46 0%,#030812 85%);border:1.5px solid rgba(0,240,255,0.5);display:flex;align-items:center;justify-content:center;font-size:28px;">
+      🤖
+    </div>
+  </div>
+  <div style="position:relative;z-index:2;margin-top:-6px;background:#020813;border:1.5px solid #00f0ff;border-radius:999px;padding:2px 9px;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:800;color:#e0f7fa;box-shadow:0 0 10px rgba(0,240,255,0.6);">
+    IA WEB3
+  </div>
+</div>
+
+<!-- MINI-TABLET CONSULTOR IA WEB3 v2.0 -->
+<div id="web3-hud-tablet" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:92%;max-width:410px;background:linear-gradient(180deg,rgba(6,18,34,0.98) 0%,rgba(2,7,16,0.99) 100%);border:2px solid #00f0ff;border-radius:16px;box-shadow:0 0 32px rgba(0,240,255,0.45);z-index:99999;display:none;flex-direction:column;font-family:'Courier New',monospace;">
+  <div style="padding:12px 16px;border-bottom:1px solid rgba(0,240,255,0.3);display:flex;justify-content:space-between;align-items:center;">
+    <strong style="font-family:'Orbitron',sans-serif;font-size:13px;color:#38bdf8;">CONSULTOR IA WEB3 <span style="color:#22c55e;font-size:11px;">● v2.0</span></strong>
+    <button id="hud-tablet-close" style="background:transparent;border:1px solid rgba(0,240,255,0.4);color:#94a3b8;width:28px;height:28px;border-radius:6px;cursor:pointer;">✕</button>
+  </div>
+  <div id="hud-chat-body" style="padding:14px;max-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:#ffffff;"></div>
+  <div style="padding:8px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    <a href="#" target="_blank" rel="noopener" id="hud-go-meta" class="w4-btn btn-gold" style="font-size:11px;padding:8px;text-align:center;">◈ LAND METAVERSO</a>
+    <a href="#" target="_blank" rel="noopener" id="hud-go-wa" class="w4-btn btn-cyan" style="font-size:11px;padding:8px;text-align:center;">💬 WhatsApp</a>
+  </div>
+  <div style="padding:10px 14px 14px 14px;display:flex;gap:8px;">
+    <input type="text" id="hud-chat-input" placeholder="Escribe tu consulta Web3..." style="flex:1;background:#030b17;border:1px solid rgba(0,240,255,0.45);border-radius:8px;padding:8px 10px;color:#ffffff;font-family:inherit;font-size:12.5px;outline:none;" />
+    <button id="hud-chat-send" style="background:rgba(0,240,255,0.16);border:1px solid #00f0ff;color:#00f0ff;border-radius:8px;padding:0 13px;cursor:pointer;">➤</button>
+  </div>
+</div>
+
+<script>
+(() => {
   /* 6. MINI-TABLET CONSULTOR IA WEB3 v2.0 (GEMINI AI) */
   const WORKER_HOST = "consultor-web3-ia.asesoriasblockchain.workers.dev";
   const WORKER_URL = "https://" + WORKER_HOST;
@@ -1996,11 +2000,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   const chatInput = document.getElementById("hud-chat-input");
   const closeBtn = document.getElementById("hud-tablet-close");
   const goMetaBtn = document.getElementById("hud-go-meta");
+  const goWaBtn = document.getElementById("hud-go-wa");
   let iaBootStarted = false;
   let chatHistory = [];
   let isWaitingReply = false;
 
-  function typeWriterNeon(element, text, speed) {
+  function typeWriterClean(element, text, speed) {
     let i = 0;
     function step() {
       if (i < text.length) {
@@ -2021,10 +2026,46 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       chatBody.appendChild(msg);
       chatBody.scrollTop = chatBody.scrollHeight;
     } else {
-      msg.style.cssText = "align-self:flex-start;background:#081a30;padding:10px;border-radius:8px;border:1px solid #00f0ff;color:#ffffff;text-shadow:0 0 8px rgba(255,255,255,0.85),0 0 14px rgba(0,240,255,0.55);max-width:90%;line-height:1.45;";
+      msg.style.cssText = "align-self:flex-start;background:#081a30;padding:10px;border-radius:8px;border:1px solid #00f0ff;color:#ffffff;text-shadow:none;max-width:90%;line-height:1.45;";
       chatBody.appendChild(msg);
-      typeWriterNeon(msg, text, 18);
+      typeWriterClean(msg, text, 18);
     }
+  }
+
+  function getBogotaDateTime() {
+    const now = new Date();
+    const fecha = now.toLocaleDateString("es-CO", {
+      timeZone: "America/Bogota",
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+    const hora = now.toLocaleTimeString("es-CO", {
+      timeZone: "America/Bogota",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    });
+    return { fecha, hora };
+  }
+
+  function checkLocalDateTimeQuery(text) {
+    const clean = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const asksTime = /\b(que hora|hora es|la hora|hora actual|dime la hora)\b/.test(clean);
+    const asksDate = /\b(que fecha|fecha es|fecha de hoy|que dia es|dia es hoy|hoy a que estamos)\b/.test(clean);
+
+    if (!asksTime && !asksDate) return null;
+
+    const { fecha, hora } = getBogotaDateTime();
+    if (asksTime && asksDate) {
+      return `🕒 En Bogotá, Colombia son las ${hora} del ${fecha}.`;
+    }
+    if (asksTime) {
+      return `🕒 La hora actual en Bogotá, Colombia es ${hora}.`;
+    }
+    return `📅 Hoy es ${fecha} (hora local Bogotá: ${hora}).`;
   }
 
   async function sendChat() {
@@ -2033,6 +2074,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     addMessage(text, true);
     chatInput.value = "";
+
+    const localDateTimeReply = checkLocalDateTimeQuery(text);
+    if (localDateTimeReply) {
+      setTimeout(() => {
+        addMessage(localDateTimeReply, false);
+        chatHistory.push({ role: "user", parts: [{ text }] });
+        chatHistory.push({ role: "model", parts: [{ text: localDateTimeReply }] });
+      }, 250);
+      return;
+    }
+
     isWaitingReply = true;
 
     const thinkingMsg = document.createElement("div");
@@ -2042,11 +2094,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     chatBody.scrollTop = chatBody.scrollHeight;
 
     try {
+      const { fecha, hora } = getBogotaDateTime();
       const res = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          message: text,
+          message: `[Contexto temporal: ${fecha}, ${hora} America/Bogota] ${text}`,
           history: chatHistory.slice(-6)
         })
       });
@@ -2075,9 +2128,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       chatBody.innerHTML = "";
       setTimeout(() => {
         const msgBox = document.createElement("div");
-        msgBox.style.cssText = "background:#081a30;padding:10px;border-radius:8px;border:1px solid #00f0ff;color:#ffffff;text-shadow:0 0 8px rgba(255,255,255,0.85),0 0 14px rgba(0,240,255,0.55);line-height:1.45;";
+        msgBox.style.cssText = "background:#081a30;padding:10px;border-radius:8px;border:1px solid #00f0ff;color:#ffffff;text-shadow:none;line-height:1.45;";
         chatBody.appendChild(msgBox);
-        typeWriterNeon(msgBox, "🤖 Hola, soy el Consultor IA Web3 de Guillermo Acosta. Pregúntame lo que necesites sobre DAOs, Smart Contracts, Tokenomics, ENS o arquitectura Web3.", 26);
+        typeWriterClean(msgBox, "🤖 Hola, soy el Consultor IA Web3 de Guillermo Acosta. Pregúntame lo que necesites sobre DAOs, Smart Contracts, Tokenomics, ENS o arquitectura Web3.", 26);
       }, 500);
     }
   });
@@ -2089,7 +2142,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
 
   if (goMetaBtn) {
+    goMetaBtn.href = "https://" + "decentraland.org/play/?position=38,115";
     goMetaBtn.addEventListener("click", () => {
+      tablet.style.display = "none";
+    });
+  }
+
+  if (goWaBtn) {
+    const waText = encodeURIComponent("Hola Sr Guillermo vengo de su web3 desde el consultor IA");
+    goWaBtn.href = "https://" + "wa.me/573234907731?text=" + waText;
+    goWaBtn.addEventListener("click", () => {
       tablet.style.display = "none";
     });
   }
@@ -2114,7 +2176,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       base.searchParams.set("a", TU_WALLET);
       const chatWebUrl = base.toString();
 
-      // Copiar ENS al portapapeles automáticamente
       try {
         await navigator.clipboard.writeText(TU_ENS);
         if (statusText) {
@@ -2126,7 +2187,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       const isAndroid = /Android/i.test(ua);
       const isIOS = /iPhone|iPad|iPod/i.test(ua);
 
-      // 1. ANDROID: Abre directamente la app oficial io.etherscan.blockscan
       if (isAndroid) {
         const cleanTarget = base.hostname + base.pathname + base.search;
         const androidIntent =
@@ -2137,7 +2197,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         return;
       }
 
-      // 2. iOS (iPhone / iPad): Intenta esquema nativo con respaldo a la web en 1.5s
       if (isIOS) {
         const start = Date.now();
         window.location.href = "blockscan://chat?a=" + TU_WALLET;
@@ -2149,7 +2208,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         return;
       }
 
-      // 3. PC / ESCRITORIO: Conecta MetaMask si existe y abre el chat web
       try {
         if (window.ethereum) {
           const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
@@ -2165,3 +2223,4 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 </body>
 </html>
+
