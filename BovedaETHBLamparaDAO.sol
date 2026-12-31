@@ -1,101 +1,55 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.19;
+pragma solidity ^0.8.20;
 
-interface IERC20 {
-    function transfer(address to, uint256 amount) external returns (bool);
-    function transferFrom(address from, address to, uint256 amount) external returns (bool);
-    function balanceOf(address account) external view returns (uint256);
-}
+import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
 
-contract BovedaETHBLamparaDAO {
-    address public owner;
-    IERC20 public immutable ethbToken;
+contract EthereumBogotaBadge is ERC721, Ownable {
+    uint256 public constant MAX_SUPPLY = 1000000;
+    uint256 private _nextTokenId;
+    string private _badgeTokenURI;
+    mapping(address => bool) public hasMinted;
 
-    uint256 public constant REWARD_AMOUNT = 100 * 10**18;
-    uint8 public constant MAX_BOTONES_LAMPARA = 6;
-
-    uint256 public totalFirmasModulo7;
-    uint256 public totalETHBRepartidos;
-
-    mapping(address => bool) public hasClaimedReward;
-    mapping(address => uint8) public usosLamparaPorWallet;
-    mapping(address => mapping(uint8 => bool)) public colorUsadoPorWallet;
-
-    event RewardClaimed(address indexed user, uint256 amount, uint256 numeroFirma, string mensaje);
-    event ColorLamparaActivado(address indexed user, uint8 indexed idBoton, uint8 usosTotales);
-    event Refilled(address indexed owner, uint256 amount);
-    event EmergencyWithdrawn(address indexed owner, uint256 amount);
-
-    modifier onlyOwner() {
-        require(msg.sender == owner, "Solo el administrador");
-        _;
+    constructor(string memory initialTokenURI)
+        ERC721("Ethereum Bogota DAO - Insignia Oficial", "ETHB-BADGE")
+        Ownable(msg.sender)
+    {
+        _badgeTokenURI = initialTokenURI;
     }
 
-    constructor(address _ethbToken) {
-        require(_ethbToken != address(0), "Direccion invalida");
-        owner = msg.sender;
-        ethbToken = IERC20(_ethbToken);
+    // 1. Envía 1 insignia automáticamente cada vez que alguien nuevo firma el muro
+    function mintBadge(address to) external onlyOwner {
+        require(_nextTokenId < MAX_SUPPLY, "Se alcanzo el limite maximo de 1,000,000 insignias");
+        require(!hasMinted[to], "Esta wallet ya recibio su insignia");
+        hasMinted[to] = true;
+        uint256 tokenId = _nextTokenId++;
+        _safeMint(to, tokenId);
     }
 
-    function saldoBoveda() public view returns (uint256) {
-        return ethbToken.balanceOf(address(this));
-    }
-
-    function firmarMuroYReclamar(string calldata _mensaje) external {
-        require(!hasClaimedReward[msg.sender], "Esta wallet ya firmo y reclamo sus 100 ETHB");
-        require(bytes(_mensaje).length > 0 && bytes(_mensaje).length <= 220, "Mensaje invalido");
-        require(saldoBoveda() >= REWARD_AMOUNT, "Saldo insuficiente en boveda");
-
-        hasClaimedReward[msg.sender] = true;
-        totalFirmasModulo7 += 1;
-        totalETHBRepartidos += REWARD_AMOUNT;
-
-        require(ethbToken.transfer(msg.sender, REWARD_AMOUNT), "Fallo transferencia ETHB");
-        emit RewardClaimed(msg.sender, REWARD_AMOUNT, totalFirmasModulo7, _mensaje);
-    }
-
-    function registrarUsoBotonLampara(uint8 _idBoton) external {
-        require(_idBoton < MAX_BOTONES_LAMPARA, "Boton invalido");
-
-        if (msg.sender != owner) {
-            require(hasClaimedReward[msg.sender], "Debes firmar el muro primero");
-            require(!colorUsadoPorWallet[msg.sender][_idBoton], "Ya probaste este color");
-            colorUsadoPorWallet[msg.sender][_idBoton] = true;
-            usosLamparaPorWallet[msg.sender] += 1;
+    // 2. Lee un arreglo de wallets del muro (incluyéndote) y envía sus NFTs automáticamente
+    function mintBatch(address[] calldata recipients) external onlyOwner {
+        for (uint256 i = 0; i < recipients.length; i++) {
+            address recipient = recipients[i];
+            if (recipient != address(0) && !hasMinted[recipient] && _nextTokenId < MAX_SUPPLY) {
+                hasMinted[recipient] = true;
+                uint256 tokenId = _nextTokenId++;
+                _safeMint(recipient, tokenId);
+            }
         }
-
-        emit ColorLamparaActivado(msg.sender, _idBoton, usosLamparaPorWallet[msg.sender]);
     }
 
-    function refill(uint256 amount) external onlyOwner {
-        require(amount > 0, "Cantidad invalida");
-        require(ethbToken.transferFrom(msg.sender, address(this), amount), "Recarga fallida");
-        emit Refilled(msg.sender, amount);
+    // Consulta en vivo cuántas insignias se han emitido hasta el momento
+    function totalSupply() public view returns (uint256) {
+        return _nextTokenId;
     }
 
-    function emergencyWithdraw() external onlyOwner {
-        uint256 balance = saldoBoveda();
-        require(balance > 0, "Boveda vacia");
-        require(ethbToken.transfer(owner, balance), "Retiro fallido");
-        emit EmergencyWithdrawn(owner, balance);
+    // Permite actualizar la metadata IPFS si en el futuro cambias la imagen o descripción
+    function setTokenURI(string memory newTokenURI) external onlyOwner {
+        _badgeTokenURI = newTokenURI;
     }
 
-    function consultarEstadoVisitante(address _usuario) external view returns (
-        uint256 firmasTotales,
-        uint256 ethbRepartidos,
-        uint256 ethbEnBoveda,
-        uint256 cuposDisponibles,
-        bool usuarioYaFirmo,
-        uint8 coloresUsadosUsuario
-    ) {
-        uint256 saldo = saldoBoveda();
-        return (
-            totalFirmasModulo7,
-            totalETHBRepartidos,
-            saldo,
-            saldo / REWARD_AMOUNT,
-            hasClaimedReward[_usuario],
-            usosLamparaPorWallet[_usuario]
-        );
+    function tokenURI(uint256 tokenId) public view override returns (string memory) {
+        _requireOwned(tokenId);
+        return _badgeTokenURI;
     }
 }
